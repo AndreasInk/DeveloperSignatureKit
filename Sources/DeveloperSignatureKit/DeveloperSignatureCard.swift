@@ -35,12 +35,12 @@ public struct DeveloperSignatureCard: View {
     ///   - role: Role label shown under the name.
     ///   - thankYouTitle: Optional custom title. Defaults to the host app name.
     ///   - thankYouMessage: Optional secondary thank-you copy.
-    ///   - profileImage: Profile photo. Defaults to the package's Andreas
-    ///     profile resource.
+    ///   - profileImage: Profile image. Defaults to a generic system
+    ///     placeholder so apps can opt into their own image assets.
     ///   - appIconImage: Optional explicit app icon. If nil, the card attempts
     ///     to read the host app icon from the main bundle.
     ///   - showsAppIcon: Controls whether the app icon appears beside the
-    ///     profile photo.
+    ///     profile image.
     public init(
         signatureImage: Image,
         personalizationMessage: String,
@@ -58,7 +58,7 @@ public struct DeveloperSignatureCard: View {
         self.role = role
         self.thankYouTitle = thankYouTitle ?? Self.defaultThankYouTitle()
         self.thankYouMessage = thankYouMessage
-        self.profileImage = profileImage ?? DeveloperSignatureAssets.andreasProfileImage
+        self.profileImage = profileImage ?? DeveloperSignatureAssets.defaultProfileImage
         self.appIconImage = appIconImage
         self.showsAppIcon = showsAppIcon
     }
@@ -81,7 +81,7 @@ public struct DeveloperSignatureCard: View {
         self.role = role
         self.thankYouTitle = thankYouTitle ?? Self.defaultThankYouTitle()
         self.thankYouMessage = thankYouMessage
-        self.profileImage = profileImage ?? DeveloperSignatureAssets.andreasProfileImage
+        self.profileImage = profileImage ?? DeveloperSignatureAssets.defaultProfileImage
         self.appIconImage = appIconImage
         self.showsAppIcon = showsAppIcon
     }
@@ -161,7 +161,7 @@ public struct DeveloperSignatureCard: View {
     }
 }
 
-/// Convenience wrapper for Andreas Ink's current card: app icon, profile photo,
+/// Convenience wrapper for Andreas Ink's current card: app icon, profile image,
 /// name/role row, thank-you copy, and animated signature.
 public struct AndreasDeveloperSignatureCard: View {
     private let personalizationMessage: String
@@ -225,10 +225,10 @@ public struct AndreasDeveloperSignatureCard: View {
     }
 }
 
-/// Public resource accessors for consumers that want to compose their own card.
+/// Public image helpers for consumers that want to compose their own card.
 public enum DeveloperSignatureAssets {
-    public static var andreasProfileImage: Image {
-        Image("Andreas", bundle: .module)
+    public static var defaultProfileImage: Image {
+        Image(systemName: "person.crop.circle.fill")
     }
 }
 

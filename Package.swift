@@ -17,12 +17,7 @@ let package = Package(
         )
     ],
     targets: [
-        .target(
-            name: "DeveloperSignatureKit",
-            resources: [
-                .process("Resources/Media.xcassets")
-            ]
-        ),
+        .target(name: "DeveloperSignatureKit"),
         .testTarget(
             name: "DeveloperSignatureKitTests",
             dependencies: ["DeveloperSignatureKit"]

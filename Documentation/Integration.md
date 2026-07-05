@@ -2,13 +2,14 @@
 
 ## WalkLock Footer Contract
 
-WalkLock's settings footer currently needs only one app-specific value:
+WalkLock's settings footer currently needs two app-specific values:
 
 ```swift
 let message = "WalkLock is built to help you turn movement into real phone freedom. Thanks for making it part of how you protect your attention."
+let profileImage = Image("andreas_pfp")
 ```
 
-The package supplies the default profile image, name card, app-icon lookup, and signature animation. WalkLock should not pass `ViewModel`, HealthKit state, analytics services, or settings navigation state into this component.
+The package supplies the name card, app-icon lookup, generic profile placeholder, and signature animation. WalkLock should pass its own profile image asset but should not pass `ViewModel`, HealthKit state, analytics services, or settings navigation state into this component.
 
 ## Ownership Boundary
 
@@ -18,7 +19,7 @@ The package supplies the default profile image, name card, app-icon lookup, and 
 - app-icon plus profile-image stack
 - thank-you and personalization copy layout
 - signature rendering and replay behavior
-- package-bundled Andreas profile image
+- generic profile placeholder
 
 The consuming app owns:
 
@@ -37,10 +38,11 @@ Expected WalkLock callsite:
 import DeveloperSignatureKit
 
 AndreasDeveloperSignatureCard(
-    personalizationMessage: "WalkLock is built to help you turn movement into real phone freedom. Thanks for making it part of how you protect your attention."
+    personalizationMessage: "WalkLock is built to help you turn movement into real phone freedom. Thanks for making it part of how you protect your attention.",
+    profileImage: Image("andreas_pfp")
 )
 ```
 
 ## Release Guidance
 
-Use a private repository while the API is still specific to Andreas apps. When it is ready to open source, replace branch-based consumers with a tagged version and document the default asset policy.
+Use a private repository while the API is still specific to Andreas apps. Public consumers should depend on a semantic version and provide their own profile-image assets.

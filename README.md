@@ -2,7 +2,7 @@
 
 Private SwiftUI package for the developer signature footer used in Andreas Ink apps.
 
-The package owns the small product-facing card shown at the end of settings screens: app icon, Andreas profile photo, name and role row, thank-you copy, and an animated vector signature.
+The package owns the small product-facing card shown at the end of settings screens: app icon, profile-image placement, name and role row, thank-you copy, and an animated vector signature.
 
 Explore Andreas Ink apps and projects at [andreas.ink](https://www.andreas.ink).
 
@@ -24,7 +24,7 @@ Explore Andreas Ink apps and projects at [andreas.ink](https://www.andreas.ink).
 Use Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", branch: "main")
+.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.0.0")
 ```
 
 Then add the `DeveloperSignatureKit` product to the app target that renders the settings footer.
@@ -33,13 +33,15 @@ Then add the `DeveloperSignatureKit` product to the app target that renders the 
 
 ```swift
 import DeveloperSignatureKit
+import SwiftUI
 
 AndreasDeveloperSignatureCard(
-    personalizationMessage: "WalkLock is built to help you turn movement into real phone freedom. Thanks for making it part of how you protect your attention."
+    personalizationMessage: "WalkLock is built to help you turn movement into real phone freedom. Thanks for making it part of how you protect your attention.",
+    profileImage: Image("andreas_pfp")
 )
 ```
 
-`AndreasDeveloperSignatureCard` uses the package-bundled profile image, the host app's main-bundle icon, the default "Andreas Ink" name card, and `AndreasSignatureView`.
+`AndreasDeveloperSignatureCard` uses the host app's main-bundle icon, the default "Andreas Ink" name card, and `AndreasSignatureView`. Pass `profileImage` from the consuming app when you want a real profile photo; otherwise the package uses a generic system placeholder.
 
 ## Generic Use
 
@@ -58,6 +60,14 @@ DeveloperSignatureCard(
 
 If `appIconImage` is nil and `showsAppIcon` is true, the card attempts to read the host app icon from `Bundle.main`.
 
+## Preview Catalog
+
+| Preview | Use Case | Notes |
+| --- | --- | --- |
+| Default placeholder profile | Open-source default | No personal profile photo is bundled in the package. |
+| App-provided profile image | Production app footer | Pass `profileImage: Image("YourProfileAsset")` from the consuming app target. |
+| Custom signature | Forks and app-specific cards | Use the coding-agent prompt below to generate a SwiftUI signature view. |
+
 ## Custom Signature Prompt
 
 Use [GenerateSignaturePrompt.md](Documentation/GenerateSignaturePrompt.md) with a coding agent to create your own SwiftUI signature view for the card.
@@ -67,13 +77,14 @@ Use [GenerateSignaturePrompt.md](Documentation/GenerateSignaturePrompt.md) with 
 - `AndreasDeveloperSignatureCard`: convenience card for Andreas Ink apps.
 - `DeveloperSignatureCard`: generic card with custom signature, copy, profile image, and app icon options.
 - `AndreasSignatureView`: animated SwiftUI vector signature.
-- `DeveloperSignatureAssets.andreasProfileImage`: package-bundled profile image accessor for custom composition.
+- `DeveloperSignatureAssets.defaultProfileImage`: generic system placeholder for custom composition.
 
 ## Behavior Notes
 
 - The signature respects Reduce Motion and renders complete without animation when motion is reduced.
 - The card fades in once and replays the signature when it becomes visible in a scroll view on supported OS versions.
 - App icon lookup is best-effort. If the main bundle does not expose an icon through `CFBundleIcons`, the card still renders the profile image and text.
+- The package does not bundle a personal profile photo. Apps should pass their own `profileImage` when needed.
 - The package does not depend on app state, analytics, HealthKit, networking, or settings models.
 
 ## Verification
@@ -86,10 +97,9 @@ swift test
 
 For app integration, build the consuming app target through Xcode or the repo's native Xcode verification tools. UI changes should be visually inspected in a preview, simulator, or device.
 
-## Open-Source Checklist
+## Release Status
 
-Before making this repository public:
-
-- Decide whether the Andreas profile image should remain bundled, move to examples, or be replaced by a placeholder.
-- Add a small example app or preview catalog.
-- Tag a semantic version and switch consumers from branch tracking to version requirements.
+- Personal profile photos are app-provided, not bundled.
+- The README includes a preview catalog.
+- Current semantic version: `1.0.0`.
+- Consumers should use version requirements instead of branch tracking.

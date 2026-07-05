@@ -2,14 +2,14 @@
 
 Private SwiftUI package for the developer signature footer used in Andreas Ink apps.
 
-The package owns the small product-facing card shown at the end of settings screens: app icon, Andreas profile photo, name and role row, thank-you copy, and an animated vector signature. It is intentionally separate from `AboutAIKit`; that package is broader portfolio/about-screen UI, while this package is a focused settings-footer component.
+The package owns the small product-facing card shown at the end of settings screens: app icon, Andreas profile photo, name and role row, thank-you copy, and an animated vector signature.
 
 ## Status
 
 - Distribution: private SwiftPM repository.
 - Current consumer: WalkLock settings.
 - Intended future: public/open-source package after the API and naming stabilize.
-- License: no public license yet. Add one before making the repository public.
+- License: MIT.
 
 ## Requirements
 
@@ -56,6 +56,10 @@ DeveloperSignatureCard(
 
 If `appIconImage` is nil and `showsAppIcon` is true, the card attempts to read the host app icon from `Bundle.main`.
 
+## Custom Signature Prompt
+
+Use [GenerateSignaturePrompt.md](Documentation/GenerateSignaturePrompt.md) with a coding agent to create your own SwiftUI signature view for the card.
+
 ## Public API
 
 - `AndreasDeveloperSignatureCard`: convenience card for Andreas Ink apps.
@@ -84,7 +88,6 @@ For app integration, build the consuming app target through Xcode or the repo's 
 
 Before making this repository public:
 
-- Add a license.
 - Decide whether the Andreas profile image should remain bundled, move to examples, or be replaced by a placeholder.
 - Add a small example app or preview catalog.
 - Tag a semantic version and switch consumers from branch tracking to version requirements.

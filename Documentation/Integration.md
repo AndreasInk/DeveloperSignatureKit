@@ -27,9 +27,9 @@ The consuming app owns:
 - optional overrides for app icon, profile image, title, and role
 - visual verification in the actual settings surface
 
-## Migration From AboutAIKit
+## Scope Guard
 
-This package is a narrower replacement for the settings footer only. Do not move portfolio screens, impact views, shader demos, or broader about-page surfaces here. Those belong in their own package or app-local code.
+This package owns only the reusable settings-footer card. Do not move portfolio screens, impact views, shader demos, or broader about-page surfaces here. Those belong in their own package or app-local code.
 
 Expected WalkLock callsite:
 

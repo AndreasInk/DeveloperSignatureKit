@@ -6,12 +6,7 @@ The package owns the small product-facing card shown at the end of settings scre
 
 Explore Andreas Ink apps and projects at [andreas.ink](https://www.andreas.ink).
 
-## Status
-
-- Distribution: private SwiftPM repository.
-- Current consumer: WalkLock settings.
-- Intended future: public/open-source package after the API and naming stabilize.
-- License: MIT.
+https://github.com/user-attachments/assets/1a2f5dd4-19a0-404a-a155-fa807f4db984
 
 ## Requirements
 

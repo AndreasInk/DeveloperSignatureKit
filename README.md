@@ -4,6 +4,8 @@ Private SwiftUI package for the developer signature footer used in Andreas Ink a
 
 The package owns the small product-facing card shown at the end of settings screens: app icon, Andreas profile photo, name and role row, thank-you copy, and an animated vector signature.
 
+Explore Andreas Ink apps and projects at [andreas.ink](https://www.andreas.ink).
+
 ## Status
 
 - Distribution: private SwiftPM repository.

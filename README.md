@@ -95,7 +95,6 @@ See [SignedAlphabet.md](Documentation/SignedAlphabet.md) for supported input and
 - The card fades in once and replays the signature when it becomes visible in a scroll view on supported OS versions.
 - App icon lookup is best-effort. If the main bundle does not expose an icon through `CFBundleIcons`, the card still renders the profile image and text.
 - The package does not bundle a personal profile photo. Apps should pass their own `profileImage` when needed.
-- The package does not depend on app state, analytics, HealthKit, networking, or settings models.
 
 ## Verification
 

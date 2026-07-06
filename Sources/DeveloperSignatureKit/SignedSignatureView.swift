@@ -107,17 +107,21 @@ public struct SignedSignatureView: View {
             )
             let scale = layout.scale(in: proxy.size)
 
-            layout.path(in: proxy.size)
-                .trim(from: 0, to: renderedProgress)
-                .stroke(
-                    color,
-                    style: StrokeStyle(
-                        lineWidth: scaledLineWidth(scale: scale),
-                        lineCap: .round,
-                        lineJoin: .round
-                    )
-                )
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
+            ZStack {
+                ForEach(SignedSignatureLineCap.allCases) { lineCap in
+                    layout.path(in: proxy.size, lineCap: lineCap)
+                        .trim(from: 0, to: renderedProgress)
+                        .stroke(
+                            color,
+                            style: StrokeStyle(
+                                lineWidth: scaledLineWidth(scale: scale),
+                                lineCap: lineCap.strokeLineCap,
+                                lineJoin: .round
+                            )
+                        )
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
         }
         .aspectRatio(
             SignedSignatureLayout.aspectRatio(
@@ -244,14 +248,20 @@ private struct SignedSignatureLayout {
         return max(0.1, min(size.width / totalWidth, size.height))
     }
 
-    func path(in size: CGSize) -> Path {
+    func path(in size: CGSize, lineCap: SignedSignatureLineCap) -> Path {
         var path = Path()
         let scale = scale(in: size)
         var xOffset = CGFloat.zero
         let yOffset = (size.height - scale) / 2
 
         for glyph in glyphs {
-            glyph.append(to: &path, xOffset: xOffset, yOffset: yOffset, scale: scale)
+            glyph.append(
+                to: &path,
+                xOffset: xOffset,
+                yOffset: yOffset,
+                scale: scale,
+                lineCap: lineCap
+            )
             xOffset += glyph.advanceWidth + characterSpacing
         }
 
@@ -268,21 +278,28 @@ private struct SignedSignatureLaidOutGlyph {
         glyph.width * scale
     }
 
-    func append(to path: inout Path, xOffset: CGFloat, yOffset: CGFloat, scale: CGFloat) {
+    func append(
+        to path: inout Path,
+        xOffset: CGFloat,
+        yOffset: CGFloat,
+        scale: CGFloat,
+        lineCap: SignedSignatureLineCap
+    ) {
         glyph.append(
             to: &path,
             xOffset: xOffset,
             yOffset: yOffset,
             scale: scale,
             glyphScale: self.scale,
-            glyphYOffset: self.yOffset
+            glyphYOffset: self.yOffset,
+            lineCap: lineCap
         )
     }
 }
 
 private struct SignedSignatureGlyph {
     let width: CGFloat
-    let strokes: [[SignedSignatureCommand]]
+    let strokes: [SignedSignatureStroke]
 
     static func space(width: CGFloat) -> SignedSignatureGlyph {
         SignedSignatureGlyph(width: width, strokes: [])
@@ -294,10 +311,11 @@ private struct SignedSignatureGlyph {
         yOffset: CGFloat,
         scale: CGFloat,
         glyphScale: CGFloat,
-        glyphYOffset: CGFloat
+        glyphYOffset: CGFloat,
+        lineCap: SignedSignatureLineCap
     ) {
-        for stroke in strokes {
-            for command in stroke {
+        for stroke in strokes where stroke.lineCap == lineCap {
+            for command in stroke.commands {
                 command.apply(
                     to: &path,
                     xOffset: xOffset,
@@ -343,9 +361,9 @@ private struct SignedSignatureGlyph {
             stroke([.move(0.16, 0.50), .curve(0.30, 0.45, 0.45, 0.46, 0.56, 0.50)])
         ]),
         "I": glyph(0.34, [
-            stroke([.move(0.30, 0.13), .curve(0.25, 0.34, 0.18, 0.64, 0.10, 0.88)]),
-            stroke([.move(0.09, 0.20), .curve(0.17, 0.09, 0.31, 0.08, 0.36, 0.15)]),
-            stroke([.move(0.08, 0.88), .curve(0.18, 0.78, 0.29, 0.80, 0.34, 0.87)])
+            stroke([.move(0.30, 0.13), .curve(0.25, 0.34, 0.18, 0.64, 0.10, 0.88)], lineCap: .flat),
+            stroke([.move(0.08, 0.16), .line(0.36, 0.16)], lineCap: .flat),
+            stroke([.move(0.07, 0.86), .line(0.35, 0.86)], lineCap: .flat)
         ]),
         "J": glyph(0.50, [
             stroke([.move(0.36, 0.14), .curve(0.37, 0.45, 0.33, 0.74, 0.20, 0.84), .curve(0.10, 0.92, 0.02, 0.80, 0.08, 0.68)]),
@@ -423,12 +441,36 @@ private struct SignedSignatureGlyph {
         ])
     ]
 
-    private static func glyph(_ width: CGFloat, _ strokes: [[SignedSignatureCommand]]) -> SignedSignatureGlyph {
+    private static func glyph(_ width: CGFloat, _ strokes: [SignedSignatureStroke]) -> SignedSignatureGlyph {
         SignedSignatureGlyph(width: width, strokes: strokes)
     }
 
-    private static func stroke(_ commands: [SignedSignatureCommand]) -> [SignedSignatureCommand] {
-        commands
+    private static func stroke(
+        _ commands: [SignedSignatureCommand],
+        lineCap: SignedSignatureLineCap = .round
+    ) -> SignedSignatureStroke {
+        SignedSignatureStroke(commands: commands, lineCap: lineCap)
+    }
+}
+
+private struct SignedSignatureStroke {
+    let commands: [SignedSignatureCommand]
+    let lineCap: SignedSignatureLineCap
+}
+
+private enum SignedSignatureLineCap: CaseIterable, Identifiable {
+    case round
+    case flat
+
+    var id: Self { self }
+
+    var strokeLineCap: CGLineCap {
+        switch self {
+        case .round:
+            return .round
+        case .flat:
+            return .butt
+        }
     }
 }
 
@@ -554,6 +596,12 @@ private enum SignedSignatureCommand {
             .foregroundStyle(.secondary)
     }
     .padding()
+}
+
+#Preview("Signed Signature Initials") {
+    SignedSignatureView("AI", animatesOnAppear: false)
+        .frame(width: 360, height: 240)
+        .padding()
 }
 
 #Preview("Signed Signature Card") {

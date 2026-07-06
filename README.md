@@ -1,7 +1,5 @@
 # DeveloperSignatureKit
 
-Private SwiftUI package for the developer signature footer used in Andreas Ink apps.
-
 The package owns the small product-facing card shown at the end of settings screens: app icon, profile-image placement, name and role row, thank-you copy, and an animated vector signature.
 
 Explore Andreas Ink apps and projects at [andreas.ink](https://www.andreas.ink).
@@ -26,20 +24,6 @@ Then add the `DeveloperSignatureKit` product to the app target that renders the 
 
 ## Quick Start
 
-```swift
-import DeveloperSignatureKit
-import SwiftUI
-
-AndreasDeveloperSignatureCard(
-    personalizationMessage: "WalkLock is built to help you turn movement into real phone freedom. Thanks for making it part of how you protect your attention.",
-    profileImage: Image("andreas_pfp")
-)
-```
-
-`AndreasDeveloperSignatureCard` uses the host app's main-bundle icon, the default "Andreas Ink" name card, and `AndreasSignatureView`. Pass `profileImage` from the consuming app when you want a real profile photo; otherwise the package uses a generic system placeholder.
-
-## Generic Use
-
 Use `DeveloperSignatureCard` when an app needs to pass its own name, copy, or images:
 
 ```swift
@@ -60,7 +44,7 @@ If `appIconImage` is nil and `showsAppIcon` is true, the card attempts to read t
 `SignedSignatureView` renders a developer name from the built-in signed alphabet:
 
 ```swift
-SignedSignatureView("Anne-Marie O'Neil")
+SignedSignatureView("Andreas Ink")
 ```
 
 The alphabet supports `A-Z`, lowercase input rendered as smaller follow-on strokes, spaces, hyphen, period, apostrophes, and simple diacritics that fold to a base letter. Validate a string before shipping it:

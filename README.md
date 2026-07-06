@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/1a2f5dd4-19a0-404a-a155-fa807f4db984
 Use Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.1.3")
+.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.1.4")
 ```
 
 Then add the `DeveloperSignatureKit` product to the app target that renders the settings footer.
@@ -111,5 +111,5 @@ For app integration, build the consuming app target through Xcode or the repo's 
 
 - Personal profile photos are app-provided, not bundled.
 - The README includes a preview catalog.
-- Current semantic version: `1.1.3`.
+- Current semantic version: `1.1.4`.
 - Consumers should use version requirements instead of branch tracking.

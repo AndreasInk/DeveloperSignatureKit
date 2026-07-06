@@ -361,9 +361,9 @@ private struct SignedSignatureGlyph {
             stroke([.move(0.16, 0.50), .curve(0.30, 0.45, 0.45, 0.46, 0.56, 0.50)])
         ]),
         "I": glyph(0.34, [
-            stroke([.move(0.30, 0.13), .curve(0.25, 0.34, 0.18, 0.64, 0.10, 0.88)], lineCap: .flat),
-            stroke([.move(0.08, 0.16), .line(0.36, 0.16)], lineCap: .flat),
-            stroke([.move(0.07, 0.86), .line(0.35, 0.86)], lineCap: .flat)
+            stroke([.move(0.28, 0.21), .curve(0.24, 0.38, 0.18, 0.61, 0.12, 0.79)]),
+            stroke([.move(0.08, 0.16), .line(0.36, 0.16)]),
+            stroke([.move(0.07, 0.86), .line(0.35, 0.86)])
         ]),
         "J": glyph(0.50, [
             stroke([.move(0.36, 0.14), .curve(0.37, 0.45, 0.33, 0.74, 0.20, 0.84), .curve(0.10, 0.92, 0.02, 0.80, 0.08, 0.68)]),

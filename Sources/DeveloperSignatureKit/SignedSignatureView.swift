@@ -343,9 +343,9 @@ private struct SignedSignatureGlyph {
             stroke([.move(0.16, 0.50), .curve(0.30, 0.45, 0.45, 0.46, 0.56, 0.50)])
         ]),
         "I": glyph(0.34, [
-            stroke([.move(0.18, 0.16), .curve(0.14, 0.35, 0.14, 0.62, 0.17, 0.82)]),
-            stroke([.move(0.08, 0.16), .curve(0.16, 0.12, 0.27, 0.12, 0.32, 0.17)]),
-            stroke([.move(0.07, 0.83), .curve(0.16, 0.88, 0.28, 0.87, 0.33, 0.80)])
+            stroke([.move(0.30, 0.13), .curve(0.25, 0.34, 0.18, 0.64, 0.10, 0.88)]),
+            stroke([.move(0.09, 0.20), .curve(0.17, 0.09, 0.31, 0.08, 0.36, 0.15)]),
+            stroke([.move(0.08, 0.88), .curve(0.18, 0.78, 0.29, 0.80, 0.34, 0.87)])
         ]),
         "J": glyph(0.50, [
             stroke([.move(0.36, 0.14), .curve(0.37, 0.45, 0.33, 0.74, 0.20, 0.84), .curve(0.10, 0.92, 0.02, 0.80, 0.08, 0.68)]),
@@ -540,6 +540,9 @@ private enum SignedSignatureCommand {
 
 #Preview("Signed Signature Samples") {
     VStack(alignment: .leading, spacing: 20) {
+        SignedSignatureView("Andreas Ink", animatesOnAppear: false)
+            .frame(height: 58)
+
         SignedSignatureView("Anne-Marie O'Neil", animatesOnAppear: false)
             .frame(height: 58)
 

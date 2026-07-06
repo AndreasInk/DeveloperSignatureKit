@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/1a2f5dd4-19a0-404a-a155-fa807f4db984
 Use Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.0.0")
+.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.1.0")
 ```
 
 Then add the `DeveloperSignatureKit` product to the app target that renders the settings footer.
@@ -40,11 +40,11 @@ AndreasDeveloperSignatureCard(
 
 ## Generic Use
 
-Use `DeveloperSignatureCard` when an app needs to pass its own signature view or images:
+Use `DeveloperSignatureCard` when an app needs to pass its own name, copy, or images:
 
 ```swift
 DeveloperSignatureCard(
-    signature: MySignatureView(),
+    signature: SignedSignatureView("Your Name"),
     personalizationMessage: "Thanks for supporting the app.",
     developerName: "Your Name",
     role: "Developer",
@@ -55,23 +55,38 @@ DeveloperSignatureCard(
 
 If `appIconImage` is nil and `showsAppIcon` is true, the card attempts to read the host app icon from `Bundle.main`.
 
+## String Signatures
+
+`SignedSignatureView` renders a developer name from the built-in signed alphabet:
+
+```swift
+SignedSignatureView("Anne-Marie O'Neil")
+```
+
+The alphabet supports `A-Z`, lowercase input rendered as smaller follow-on strokes, spaces, hyphen, period, apostrophes, and simple diacritics that fold to a base letter. Validate a string before shipping it:
+
+```swift
+let unsupported = SignedSignatureAlphabet.unsupportedCharacters(in: "Ava 2.0!")
+```
+
+See [SignedAlphabet.md](Documentation/SignedAlphabet.md) for supported input and preview validation notes.
+
 ## Preview Catalog
 
 | Preview | Use Case | Notes |
 | --- | --- | --- |
-| Default placeholder profile | Open-source default | No personal profile photo is bundled in the package. |
+| Default placeholder profile | Package default | No personal profile photo is bundled in the package. |
 | App-provided profile image | Production app footer | Pass `profileImage: Image("YourProfileAsset")` from the consuming app target. |
-| Custom signature | Forks and app-specific cards | Use the coding-agent prompt below to generate a SwiftUI signature view. |
-
-## Custom Signature Prompt
-
-Use [GenerateSignaturePrompt.md](Documentation/GenerateSignaturePrompt.md) with a coding agent to create your own SwiftUI signature view for the card.
+| Signed alphabet | String-driven signatures | Use `SignedSignatureView("Your Name")` and validate with `SignedSignatureAlphabet`. |
+| Card integration | Settings footer preview | Render `DeveloperSignatureCard(signature: SignedSignatureView(...))` before shipping. |
 
 ## Public API
 
 - `AndreasDeveloperSignatureCard`: convenience card for Andreas Ink apps.
 - `DeveloperSignatureCard`: generic card with custom signature, copy, profile image, and app icon options.
 - `AndreasSignatureView`: animated SwiftUI vector signature.
+- `SignedSignatureView`: string-driven SwiftUI vector signature backed by the built-in signed alphabet.
+- `SignedSignatureAlphabet`: validation helpers for supported signature text.
 - `DeveloperSignatureAssets.defaultProfileImage`: generic system placeholder for custom composition.
 
 ## Behavior Notes
@@ -96,5 +111,5 @@ For app integration, build the consuming app target through Xcode or the repo's 
 
 - Personal profile photos are app-provided, not bundled.
 - The README includes a preview catalog.
-- Current semantic version: `1.0.0`.
+- Current semantic version: `1.1.0`.
 - Consumers should use version requirements instead of branch tracking.

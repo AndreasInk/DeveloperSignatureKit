@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 #if os(iOS) || os(tvOS) || os(visionOS)
@@ -20,8 +21,8 @@ public struct DeveloperSignatureCard: View {
     private let showsAppIcon: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var didAppear = false
-    @State private var didRevealVisibleSignature = false
+    @State private var didAppear = DeveloperSignatureRuntime.isRunningInPreviews
+    @State private var didRevealVisibleSignature = DeveloperSignatureRuntime.isRunningInPreviews
     @State private var signatureReplayToken = 0
 
     /// Creates a card from an image-based signature.
@@ -314,6 +315,12 @@ private enum DeveloperSignatureHostApp {
         #else
         return nil
         #endif
+    }
+}
+
+private enum DeveloperSignatureRuntime {
+    static var isRunningInPreviews: Bool {
+        ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
     }
 }
 

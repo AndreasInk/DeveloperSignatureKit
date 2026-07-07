@@ -163,6 +163,17 @@ compiled only on iOS. For app integration, build the consuming app target
 through Xcode or the repo's native Xcode verification tools. UI changes should
 be visually inspected in a preview, simulator, or device.
 
+For render-performance smoke checks:
+
+```bash
+swift test --filter DeveloperSignatureKitPerformanceTests
+```
+
+Those XCTest metrics host the SwiftUI signature, card, and captured replay views
+to catch hangs or obvious layout hot spots. Treat them as an early warning lane;
+animation hitch confidence still needs a Release build on a physical device with
+Instruments or an XCUITest performance scheme.
+
 For the iOS example app:
 
 ```bash

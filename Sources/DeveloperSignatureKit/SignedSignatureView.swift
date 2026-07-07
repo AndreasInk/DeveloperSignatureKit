@@ -73,6 +73,7 @@ public struct SignedSignatureView: View {
     private let animationDuration: TimeInterval?
     private let characterSpacing: CGFloat
     private let wordSpacing: CGFloat
+    private let style: ProgrammaticSignatureStyle
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealProgress: CGFloat = 0
@@ -86,7 +87,8 @@ public struct SignedSignatureView: View {
         animationDelay: TimeInterval = 0.18,
         animationDuration: TimeInterval? = nil,
         characterSpacing: CGFloat = -0.025,
-        wordSpacing: CGFloat = 0.34
+        wordSpacing: CGFloat = 0.34,
+        style: ProgrammaticSignatureStyle = .default
     ) {
         self.text = text
         self.color = color
@@ -96,6 +98,7 @@ public struct SignedSignatureView: View {
         self.animationDuration = animationDuration
         self.characterSpacing = characterSpacing
         self.wordSpacing = wordSpacing
+        self.style = style
     }
 
     public var body: some View {
@@ -103,7 +106,8 @@ public struct SignedSignatureView: View {
             let layout = SignedSignatureLayout(
                 text: text,
                 characterSpacing: characterSpacing,
-                wordSpacing: wordSpacing
+                wordSpacing: wordSpacing,
+                style: style
             )
             let scale = layout.scale(in: proxy.size)
 
@@ -115,8 +119,8 @@ public struct SignedSignatureView: View {
                             color,
                             style: StrokeStyle(
                                 lineWidth: scaledLineWidth(scale: scale),
-                                lineCap: lineCap.strokeLineCap,
-                                lineJoin: .round
+                                lineCap: resolvedLineCap(for: lineCap),
+                                lineJoin: resolvedLineJoin(for: lineCap)
                             )
                         )
                 }
@@ -127,7 +131,8 @@ public struct SignedSignatureView: View {
             SignedSignatureLayout.aspectRatio(
                 for: text,
                 characterSpacing: characterSpacing,
-                wordSpacing: wordSpacing
+                wordSpacing: wordSpacing,
+                style: style
             ),
             contentMode: .fit
         )
@@ -158,11 +163,28 @@ public struct SignedSignatureView: View {
             SignedSignatureAlphabet.glyphKey(for: character) == nil ? count : count + 1
         }
 
-        return min(2.4, max(0.7, Double(renderableCount) * 0.09))
+        let baseDuration = min(2.4, max(0.7, Double(renderableCount) * 0.09))
+        return baseDuration / max(0.1, style.replaySpeed)
     }
 
     private func scaledLineWidth(scale: CGFloat) -> CGFloat {
         max(1.1, lineWidth * scale / 46)
+    }
+
+    private func resolvedLineCap(for lineCap: SignedSignatureLineCap) -> CGLineCap {
+        guard lineCap == .round else {
+            return lineCap.strokeLineCap
+        }
+
+        return style.roundedness >= 0.5 ? .round : .butt
+    }
+
+    private func resolvedLineJoin(for lineCap: SignedSignatureLineCap) -> CGLineJoin {
+        guard lineCap == .round else {
+            return lineCap.strokeLineJoin
+        }
+
+        return style.roundedness >= 0.5 ? .round : .miter
     }
 
     private func animateSignatureIfNeeded() {
@@ -191,9 +213,10 @@ private struct SignedSignatureLayout {
     private let glyphs: [SignedSignatureLaidOutGlyph]
     private let characterSpacing: CGFloat
     private let wordSpacing: CGFloat
+    private let style: ProgrammaticSignatureStyle
 
-    init(text: String, characterSpacing: CGFloat, wordSpacing: CGFloat) {
-        self.glyphs = text.compactMap { character in
+    init(text: String, characterSpacing: CGFloat, wordSpacing: CGFloat, style: ProgrammaticSignatureStyle) {
+        self.glyphs = text.enumerated().compactMap { index, character -> SignedSignatureLaidOutGlyph? in
             guard let key = SignedSignatureAlphabet.glyphKey(for: character) else {
                 return nil
             }
@@ -202,7 +225,8 @@ private struct SignedSignatureLayout {
                 return SignedSignatureLaidOutGlyph(
                     glyph: .space(width: wordSpacing),
                     scale: 1,
-                    yOffset: 0
+                    yOffset: 0,
+                    flourishScale: 1
                 )
             }
 
@@ -210,21 +234,52 @@ private struct SignedSignatureLayout {
                 return nil
             }
 
+            let wobble = SignedSignaturePersonalization.value(
+                seed: style.seed,
+                index: index,
+                salt: 17,
+                amplitude: CGFloat(style.baselineWobble)
+            )
+            let variance = SignedSignaturePersonalization.value(
+                seed: style.seed,
+                index: index,
+                salt: 29,
+                amplitude: CGFloat(style.scaleVariance)
+            )
+            let flourishScale = key == "A" || key == "I" || key == "T" ? CGFloat(style.flourishStrength) : 1
+
             if SignedSignatureAlphabet.rendersAsLowercase(character) {
-                return SignedSignatureLaidOutGlyph(glyph: glyph, scale: 0.58, yOffset: 0.30)
+                return SignedSignatureLaidOutGlyph(
+                    glyph: glyph,
+                    scale: max(0.35, 0.58 + variance * 0.12),
+                    yOffset: 0.30 + wobble * 0.05,
+                    flourishScale: flourishScale
+                )
             }
 
-            return SignedSignatureLaidOutGlyph(glyph: glyph, scale: 1, yOffset: 0)
+            return SignedSignatureLaidOutGlyph(
+                glyph: glyph,
+                scale: max(0.55, CGFloat(style.uppercaseEmphasis) + variance * 0.10),
+                yOffset: wobble * 0.04,
+                flourishScale: flourishScale
+            )
         }
         self.characterSpacing = characterSpacing
         self.wordSpacing = wordSpacing
+        self.style = style
     }
 
-    static func aspectRatio(for text: String, characterSpacing: CGFloat, wordSpacing: CGFloat) -> CGFloat {
+    static func aspectRatio(
+        for text: String,
+        characterSpacing: CGFloat,
+        wordSpacing: CGFloat,
+        style: ProgrammaticSignatureStyle
+    ) -> CGFloat {
         let layout = SignedSignatureLayout(
             text: text,
             characterSpacing: characterSpacing,
-            wordSpacing: wordSpacing
+            wordSpacing: wordSpacing,
+            style: style
         )
         return max(1, layout.totalWidth)
     }
@@ -260,7 +315,8 @@ private struct SignedSignatureLayout {
                 xOffset: xOffset,
                 yOffset: yOffset,
                 scale: scale,
-                lineCap: lineCap
+                lineCap: lineCap,
+                slant: CGFloat(style.slant)
             )
             xOffset += glyph.advanceWidth + characterSpacing
         }
@@ -273,6 +329,7 @@ private struct SignedSignatureLaidOutGlyph {
     let glyph: SignedSignatureGlyph
     let scale: CGFloat
     let yOffset: CGFloat
+    let flourishScale: CGFloat
 
     var advanceWidth: CGFloat {
         glyph.width * scale
@@ -283,7 +340,8 @@ private struct SignedSignatureLaidOutGlyph {
         xOffset: CGFloat,
         yOffset: CGFloat,
         scale: CGFloat,
-        lineCap: SignedSignatureLineCap
+        lineCap: SignedSignatureLineCap,
+        slant: CGFloat
     ) {
         glyph.append(
             to: &path,
@@ -292,7 +350,9 @@ private struct SignedSignatureLaidOutGlyph {
             scale: scale,
             glyphScale: self.scale,
             glyphYOffset: self.yOffset,
-            lineCap: lineCap
+            lineCap: lineCap,
+            slant: slant,
+            flourishScale: flourishScale
         )
     }
 }
@@ -312,7 +372,9 @@ private struct SignedSignatureGlyph {
         scale: CGFloat,
         glyphScale: CGFloat,
         glyphYOffset: CGFloat,
-        lineCap: SignedSignatureLineCap
+        lineCap: SignedSignatureLineCap,
+        slant: CGFloat,
+        flourishScale: CGFloat
     ) {
         for stroke in strokes where stroke.lineCap == lineCap {
             for command in stroke.commands {
@@ -322,7 +384,9 @@ private struct SignedSignatureGlyph {
                     yOffset: yOffset,
                     scale: scale,
                     glyphScale: glyphScale,
-                    glyphYOffset: glyphYOffset
+                    glyphYOffset: glyphYOffset,
+                    slant: slant,
+                    flourishScale: flourishScale
                 )
             }
         }
@@ -472,6 +536,15 @@ private enum SignedSignatureLineCap: CaseIterable, Identifiable {
             return .butt
         }
     }
+
+    var strokeLineJoin: CGLineJoin {
+        switch self {
+        case .round:
+            return .round
+        case .flat:
+            return .miter
+        }
+    }
 }
 
 private enum SignedSignatureCommand {
@@ -485,7 +558,9 @@ private enum SignedSignatureCommand {
         yOffset: CGFloat,
         scale: CGFloat,
         glyphScale: CGFloat,
-        glyphYOffset: CGFloat
+        glyphYOffset: CGFloat,
+        slant: CGFloat,
+        flourishScale: CGFloat
     ) {
         switch self {
         case let .move(x, y):
@@ -496,7 +571,9 @@ private enum SignedSignatureCommand {
                 yOffset: yOffset,
                 scale: scale,
                 glyphScale: glyphScale,
-                glyphYOffset: glyphYOffset
+                glyphYOffset: glyphYOffset,
+                slant: slant,
+                flourishScale: flourishScale
             ))
         case let .line(x, y):
             path.addLine(to: point(
@@ -506,7 +583,9 @@ private enum SignedSignatureCommand {
                 yOffset: yOffset,
                 scale: scale,
                 glyphScale: glyphScale,
-                glyphYOffset: glyphYOffset
+                glyphYOffset: glyphYOffset,
+                slant: slant,
+                flourishScale: flourishScale
             ))
         case let .curve(control1X, control1Y, control2X, control2Y, endX, endY):
             path.addCurve(
@@ -517,7 +596,9 @@ private enum SignedSignatureCommand {
                     yOffset: yOffset,
                     scale: scale,
                     glyphScale: glyphScale,
-                    glyphYOffset: glyphYOffset
+                    glyphYOffset: glyphYOffset,
+                    slant: slant,
+                    flourishScale: flourishScale
                 ),
                 control1: point(
                     control1X,
@@ -526,7 +607,9 @@ private enum SignedSignatureCommand {
                     yOffset: yOffset,
                     scale: scale,
                     glyphScale: glyphScale,
-                    glyphYOffset: glyphYOffset
+                    glyphYOffset: glyphYOffset,
+                    slant: slant,
+                    flourishScale: flourishScale
                 ),
                 control2: point(
                     control2X,
@@ -535,7 +618,9 @@ private enum SignedSignatureCommand {
                     yOffset: yOffset,
                     scale: scale,
                     glyphScale: glyphScale,
-                    glyphYOffset: glyphYOffset
+                    glyphYOffset: glyphYOffset,
+                    slant: slant,
+                    flourishScale: flourishScale
                 )
             )
         }
@@ -548,13 +633,30 @@ private enum SignedSignatureCommand {
         yOffset: CGFloat,
         scale: CGFloat,
         glyphScale: CGFloat,
-        glyphYOffset: CGFloat
+        glyphYOffset: CGFloat,
+        slant: CGFloat,
+        flourishScale: CGFloat
     ) -> CGPoint {
-        let slantedX = x + (0.53 - y) * 0.24 + 0.06
+        let centeredX = 0.5 + (x - 0.5) * flourishScale
+        let slantedX = centeredX + (0.53 - y) * slant + 0.06
         return CGPoint(
             x: (xOffset + slantedX * glyphScale) * scale,
             y: yOffset + (glyphYOffset + y * glyphScale) * scale
         )
+    }
+}
+
+private enum SignedSignaturePersonalization {
+    static func value(seed: UInt64, index: Int, salt: UInt64, amplitude: CGFloat) -> CGFloat {
+        guard amplitude > 0 else { return 0 }
+        var value = seed &+ UInt64(index + 1) &* 0x9E37_79B9_7F4A_7C15 &+ salt
+        value ^= value >> 30
+        value &*= 0xBF58_476D_1CE4_E5B9
+        value ^= value >> 27
+        value &*= 0x94D0_49BB_1331_11EB
+        value ^= value >> 31
+        let normalized = Double(value % 10_000) / 10_000.0
+        return CGFloat((normalized * 2.0 - 1.0)) * amplitude
     }
 }
 

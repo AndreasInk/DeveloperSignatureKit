@@ -126,7 +126,7 @@ public struct DeveloperSignatureCard: View {
 
             signatureContent
                 .id(signatureReplayToken)
-                .frame(maxWidth: 170, maxHeight: 46, alignment: .leading)
+                .frame(maxWidth: 220, maxHeight: 56, alignment: .leading)
                 .accessibilityHidden(true)
         }
         .padding(.vertical, 10)

@@ -73,4 +73,76 @@ final class DeveloperSignatureKitTests: XCTestCase {
         XCTAssertTrue(SignedSignatureAlphabet.canRender(""))
         XCTAssertEqual(SignedSignatureAlphabet.unsupportedCharacters(in: ""), [])
     }
+
+    @MainActor
+    func testProgrammaticSignatureCanBeConstructedWithoutAnimation() {
+        _ = ProgrammaticSignatureView(
+            "Taylor Developer",
+            style: ProgrammaticSignatureStyle(
+                lineWidth: 2.8,
+                slant: 0.18,
+                roundedness: 0.25,
+                baselineWobble: 0.5,
+                scaleVariance: 0.3,
+                flourishStrength: 0.95,
+                replaySpeed: 1.2,
+                seed: 12
+            ),
+            animatesOnAppear: false
+        )
+    }
+
+    func testProgrammaticSignatureStyleRoundTripsThroughJSON() throws {
+        let style = ProgrammaticSignatureStyle(
+            ink: SignatureInk(red: 0.1, green: 0.2, blue: 0.3, opacity: 0.8),
+            lineWidth: 4.1,
+            slant: 0.31,
+            characterSpacing: -0.04,
+            wordSpacing: 0.42,
+            roundedness: 0.2,
+            baselineWobble: 0.6,
+            scaleVariance: 0.7,
+            flourishStrength: 1.2,
+            uppercaseEmphasis: 1.1,
+            replaySpeed: 1.4,
+            animationDelay: 0.05,
+            seed: 123
+        )
+
+        let data = try JSONEncoder().encode(style)
+        let decoded = try JSONDecoder().decode(ProgrammaticSignatureStyle.self, from: data)
+
+        XCTAssertEqual(decoded, style)
+    }
+
+    func testCapturedSignatureRoundTripsThroughJSON() throws {
+        let data = try CapturedSignature.sample.jsonData()
+        let decoded = try CapturedSignature(jsonData: data)
+
+        XCTAssertEqual(decoded, CapturedSignature.sample)
+    }
+
+    func testCapturedSignatureRejectsFutureFormatVersion() throws {
+        let futureSignature = CapturedSignature(
+            formatVersion: CapturedSignature.currentFormatVersion + 1,
+            strokes: []
+        )
+        let data = try futureSignature.jsonData()
+
+        XCTAssertThrowsError(try CapturedSignature(jsonData: data)) { error in
+            XCTAssertEqual(
+                error as? CapturedSignatureError,
+                .unsupportedFormatVersion(CapturedSignature.currentFormatVersion + 1)
+            )
+        }
+    }
+
+    @MainActor
+    func testCapturedSignatureReplayCanBeConstructedWithoutAnimation() {
+        _ = CapturedSignatureReplayView(
+            signature: .sample,
+            animatesOnAppear: false,
+            animationDelay: 0
+        )
+    }
 }

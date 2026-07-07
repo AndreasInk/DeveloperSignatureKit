@@ -33,11 +33,75 @@ public struct CapturedSignature: Codable, Equatable, Sendable {
         guard signature.formatVersion <= CapturedSignature.currentFormatVersion else {
             throw CapturedSignatureError.unsupportedFormatVersion(signature.formatVersion)
         }
+        try signature.validate()
         self = signature
     }
 
     public func jsonData(encoder: JSONEncoder = JSONEncoder()) throws -> Data {
         try encoder.encode(self)
+    }
+
+    public func validate() throws {
+        guard formatVersion >= 1 else {
+            throw CapturedSignatureError.invalidFormatVersion(formatVersion)
+        }
+
+        guard canvasSize.width.isFinite,
+              canvasSize.height.isFinite,
+              canvasSize.width > 0,
+              canvasSize.height > 0
+        else {
+            throw CapturedSignatureError.invalidCanvasSize
+        }
+
+        guard duration.isFinite, duration >= 0 else {
+            throw CapturedSignatureError.invalidDuration
+        }
+
+        guard !strokes.isEmpty else {
+            throw CapturedSignatureError.emptySignature
+        }
+
+        var latestPointTime: TimeInterval = 0
+        for stroke in strokes {
+            guard stroke.points.count > 1 else {
+                throw CapturedSignatureError.emptyStroke
+            }
+
+            if let lineWidth = stroke.lineWidth, (!lineWidth.isFinite || lineWidth <= 0) {
+                throw CapturedSignatureError.invalidLineWidth
+            }
+
+            var previousTime: TimeInterval?
+            for point in stroke.points {
+                guard point.x.isFinite,
+                      point.y.isFinite,
+                      (0...1).contains(point.x),
+                      (0...1).contains(point.y)
+                else {
+                    throw CapturedSignatureError.invalidPoint
+                }
+
+                guard point.timeOffset.isFinite, point.timeOffset >= 0 else {
+                    throw CapturedSignatureError.invalidTiming
+                }
+
+                if let previousTime, point.timeOffset < previousTime {
+                    throw CapturedSignatureError.nonMonotonicTiming
+                }
+
+                if let force = point.force, (!force.isFinite || force < 0) {
+                    throw CapturedSignatureError.invalidForce
+                }
+
+                previousTime = point.timeOffset
+                latestPointTime = max(latestPointTime, point.timeOffset)
+            }
+        }
+
+        guard duration >= latestPointTime else {
+            throw CapturedSignatureError.invalidDuration
+        }
     }
 
     public static let sample = CapturedSignature(
@@ -108,7 +172,17 @@ public struct CapturedSignaturePoint: Codable, Equatable, Sendable {
 }
 
 public enum CapturedSignatureError: Error, Equatable {
+    case invalidFormatVersion(Int)
     case unsupportedFormatVersion(Int)
+    case invalidCanvasSize
+    case emptySignature
+    case emptyStroke
+    case invalidPoint
+    case invalidTiming
+    case nonMonotonicTiming
+    case invalidDuration
+    case invalidForce
+    case invalidLineWidth
 }
 
 /// Replays a captured vector signature using its original point timing.

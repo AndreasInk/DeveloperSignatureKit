@@ -11,6 +11,7 @@ public struct AndreasSignatureView: View {
     @State private var activeStrokeIndex: Int?
     @State private var activeStrokeProgress: CGFloat = 0
     @State private var completedStrokeCount = 0
+    @State private var animationTask: Task<Void, Never>?
 
     public init(
         color: Color = Color(red: 0.0, green: 0.16, blue: 0.95),
@@ -55,10 +56,15 @@ public struct AndreasSignatureView: View {
         }
         .aspectRatio(2.15, contentMode: .fit)
         .onAppear(perform: animateSignatureIfNeeded)
+        .onDisappear {
+            animationTask?.cancel()
+        }
         .accessibilityLabel("Andreas Ink signature")
     }
 
     private func animateSignatureIfNeeded() {
+        animationTask?.cancel()
+
         guard animatesOnAppear, !reduceMotion else {
             completedStrokeCount = AndreasSignatureStroke.allCases.count
             activeStrokeIndex = nil
@@ -70,9 +76,10 @@ public struct AndreasSignatureView: View {
         activeStrokeIndex = nil
         activeStrokeProgress = 0
 
-        Task { @MainActor in
+        animationTask = Task { @MainActor in
             let startDelay = animationDelay.isFinite ? max(0, animationDelay) : 0
             try? await Task.sleep(nanoseconds: UInt64(startDelay * 1_000_000_000))
+            guard !Task.isCancelled else { return }
 
             for stroke in AndreasSignatureStroke.allCases {
                 activeStrokeIndex = stroke.index
@@ -83,6 +90,7 @@ public struct AndreasSignatureView: View {
                 }
 
                 try? await Task.sleep(nanoseconds: UInt64(stroke.duration * 1_000_000_000))
+                guard !Task.isCancelled else { return }
                 completedStrokeCount = stroke.index + 1
             }
 

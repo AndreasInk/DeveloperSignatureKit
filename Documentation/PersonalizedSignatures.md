@@ -108,7 +108,6 @@ to the `CapturedSignatureReplayView` ink and line width otherwise.
 - A card preview that swaps between the captured signature and generated
   signature.
 - An export button that shares captured signatures as `DeveloperSignature.json`.
-- Pretty-printed JSON output for captured-signature inspection.
 
 Generate the project with XcodeGen from the example folder:
 

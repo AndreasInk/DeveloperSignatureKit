@@ -137,16 +137,14 @@ private struct CaptureTab: View {
             .padding()
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if #available(iOS 26.0, *) {
-                SignatureBottomToolbar(
-                    hasSignature: capturedSignature != nil,
-                    isExporting: exportPhase == .exporting
-                ) {
-                    cardPreviewAnimates = true
-                    signatureReplayToken += 1
-                } exportJSON: {
-                    exportJSON()
-                }
+            SignatureBottomToolbar(
+                hasSignature: capturedSignature != nil,
+                isExporting: exportPhase == .exporting
+            ) {
+                cardPreviewAnimates = true
+                signatureReplayToken += 1
+            } exportJSON: {
+                exportJSON()
             }
         }
         .sheet(item: $shareFile) { shareFile in
@@ -291,7 +289,6 @@ private struct CardPreview: View {
     }
 }
 
-@available(iOS 26.0, *)
 private struct SignatureBottomToolbar: View {
     let hasSignature: Bool
     let isExporting: Bool
@@ -301,28 +298,48 @@ private struct SignatureBottomToolbar: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Button(action: replay) {
-                    Label("Replay", systemImage: "arrow.clockwise")
-                }
-                .buttonStyle(.glass)
-                .disabled(!hasSignature)
-                .accessibilityLabel("Replay animation")
-                .accessibilityIdentifier("replay-signature-animation-button")
+                replayButton
 
                 Spacer(minLength: 0)
 
-                Button(action: exportJSON) {
-                    Label(
-                        isExporting ? "Preparing" : "Export JSON",
-                        systemImage: isExporting ? "hourglass" : "square.and.arrow.up"
-                    )
-                }
-                .buttonStyle(.glassProminent)
-                .disabled(!hasSignature || isExporting)
-                .accessibilityIdentifier("export-signature-json-button")
+                exportButton
             }
             .padding(.horizontal)
             .padding(.vertical, 10)
+        }
+    }
+
+    @ViewBuilder
+    private var replayButton: some View {
+        let button = Button(action: replay) {
+            Label("Replay", systemImage: "arrow.clockwise")
+        }
+        .disabled(!hasSignature)
+        .accessibilityLabel("Replay animation")
+        .accessibilityIdentifier("replay-signature-animation-button")
+
+        if #available(iOS 26.0, *) {
+            button.buttonStyle(.glass)
+        } else {
+            button.buttonStyle(.bordered)
+        }
+    }
+
+    @ViewBuilder
+    private var exportButton: some View {
+        let button = Button(action: exportJSON) {
+            Label(
+                isExporting ? "Preparing" : "Export JSON",
+                systemImage: isExporting ? "hourglass" : "square.and.arrow.up"
+            )
+        }
+        .disabled(!hasSignature || isExporting)
+        .accessibilityIdentifier("export-signature-json-button")
+
+        if #available(iOS 26.0, *) {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button.buttonStyle(.borderedProminent)
         }
     }
 }
@@ -371,8 +388,10 @@ private struct SignatureExport {
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
             let data = try signature.jsonData(encoder: encoder)
-            let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("DeveloperSignature-\(UUID().uuidString).json")
+            let directory = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let url = directory.appendingPathComponent("DeveloperSignature.json")
             try data.write(to: url, options: .atomic)
             return url
         }.value

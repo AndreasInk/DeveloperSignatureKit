@@ -94,7 +94,7 @@ private struct CapturedSignatureState {
 
     init(signature: CapturedSignature?, revision: Int = 0) {
         self.signature = signature
-        self.renderModel = signature.map { CapturedSignatureRenderModel(signature: $0) }
+        self.renderModel = signature.map { CapturedSignatureRenderModel(signature: $0, trimsWhitespace: true) }
         self.revision = revision
     }
 }
@@ -110,6 +110,7 @@ private struct CaptureTab: View {
     @State private var cardPreviewAnimates = false
     @State private var exportPhase: SignatureExportPhase = .idle
     @State private var exportTask: Task<Void, Never>?
+    @State private var exportGeneration = 0
     @State private var shareFile: SignatureShareFile?
     @State private var showsExportError = false
 
@@ -155,14 +156,12 @@ private struct CaptureTab: View {
         }
         .onChange(of: capturedSignatureRevision) { _, _ in
             cardPreviewAnimates = false
-            exportTask?.cancel()
-            exportTask = nil
-            exportPhase = .idle
+            cancelExport()
             shareFile = nil
             showsExportError = false
         }
         .onDisappear {
-            exportTask?.cancel()
+            cancelExport()
         }
     }
 
@@ -172,24 +171,42 @@ private struct CaptureTab: View {
         }
 
         exportTask?.cancel()
+        exportGeneration += 1
+        let currentExportGeneration = exportGeneration
         exportPhase = .exporting
 
-        exportTask = Task {
+        exportTask = Task { @MainActor in
+            defer {
+                finishExportIfCurrent(currentExportGeneration)
+            }
+
             do {
                 let url = try await SignatureExport.writeFile(for: capturedSignature)
                 guard !Task.isCancelled else { return }
 
                 shareFile = SignatureShareFile(url: url)
-                exportPhase = .idle
-                exportTask = nil
             } catch {
                 guard !Task.isCancelled else { return }
 
-                exportPhase = .idle
-                exportTask = nil
                 showsExportError = true
             }
         }
+    }
+
+    private func cancelExport() {
+        exportGeneration += 1
+        exportTask?.cancel()
+        exportPhase = .idle
+        exportTask = nil
+    }
+
+    private func finishExportIfCurrent(_ generation: Int) {
+        guard exportGeneration == generation else {
+            return
+        }
+
+        exportPhase = .idle
+        exportTask = nil
     }
 }
 

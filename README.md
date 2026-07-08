@@ -104,10 +104,10 @@ Captured signatures store normalized vector points and timing, not bitmap
 images, so they can be saved as JSON and replayed as if they are being written.
 `CapturedSignature(jsonData:)` rejects future `formatVersion` values so apps do
 not silently load data written by a newer format.
-Replay trims empty capture-canvas whitespace by default so a signature exported
-from a large drawing surface still fits its destination slot. Pass
-`trimsWhitespace: false` to `CapturedSignatureReplayView` when raw canvas-space
-placement matters.
+`CapturedSignatureReplayView(signature:)` preserves raw canvas-space framing by
+default for compatibility. Pass `trimsWhitespace: true`, or build a
+`CapturedSignatureRenderModel(signature:trimsWhitespace:)` once and reuse it, when
+a signature exported from a large drawing surface should fit its destination slot.
 
 ## Preview Catalog
 
@@ -141,6 +141,7 @@ consuming app target.
 - `CapturedSignatureStroke`: codable captured stroke with points and optional style metadata.
 - `CapturedSignaturePoint`: codable normalized point with timing and optional force.
 - `CapturedSignatureError`: captured-signature decoding errors.
+- `CapturedSignatureRenderModel`: precomputed replay geometry; build once per changed signature and reuse across replay views.
 - `CapturedSignatureReplayView`: SwiftUI replay view for a saved captured signature.
 - `SignatureCaptureView`: iOS-only Apple Pencil/touch capture surface.
 - `DeveloperSignatureAssets.defaultProfileImage`: generic system placeholder for custom composition.

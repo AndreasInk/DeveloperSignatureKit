@@ -228,7 +228,8 @@ public struct AndreasDeveloperSignatureCard: View {
                 color: signatureColor,
                 lineWidth: signatureLineWidth,
                 animatesOnAppear: signatureAnimatesOnAppear,
-                animationDelay: signatureAnimationDelay
+                animationDelay: signatureAnimationDelay,
+                trimsWhitespace: true
             )
         } else {
             AndreasSignatureView(

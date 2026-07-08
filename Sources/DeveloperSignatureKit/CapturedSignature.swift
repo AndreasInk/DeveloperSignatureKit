@@ -208,7 +208,7 @@ public struct CapturedSignatureReplayView: View {
         animatesOnAppear: Bool = true,
         animationDelay: TimeInterval = 0.18,
         replaySpeed: Double = 1.0,
-        trimsWhitespace: Bool = true
+        trimsWhitespace: Bool = false
     ) {
         self.init(
             renderModel: renderModel ?? CapturedSignatureRenderModel(
@@ -481,7 +481,7 @@ private extension CapturedSignature {
 }
 
 #Preview("Captured Signature Replay") {
-    CapturedSignatureReplayView(signature: .sample, animatesOnAppear: false)
+    CapturedSignatureReplayView(signature: .sample, animatesOnAppear: false, trimsWhitespace: true)
         .frame(width: 260, height: 100)
         .padding()
 }

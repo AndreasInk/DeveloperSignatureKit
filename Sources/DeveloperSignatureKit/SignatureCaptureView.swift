@@ -92,7 +92,8 @@ public struct SignatureCaptureView: View {
                         ink: ink,
                         lineWidth: lineWidth,
                         animatesOnAppear: previewAnimates,
-                        replaySpeed: replaySpeed
+                        replaySpeed: replaySpeed,
+                        trimsWhitespace: true
                     )
                     .id(replayToken)
                     .frame(height: 72)
@@ -218,6 +219,7 @@ private struct SignatureCaptureCanvas: UIViewRepresentable {
                 canvasSize: canvasView.bounds.size
             )
             guard !capturedSignature.strokes.isEmpty else {
+                signature.wrappedValue = nil
                 return
             }
 

@@ -209,6 +209,8 @@ final class DeveloperSignatureKitTests: XCTestCase {
         XCTAssertEqual(signature.formatVersion, CapturedSignature.currentFormatVersion)
         XCTAssertEqual(signature.strokes.count, 5)
         XCTAssertGreaterThan(signature.duration, 0)
+        XCTAssertEqual(signature.createdAt, Date(timeIntervalSinceReferenceDate: 0))
+        XCTAssertTrue(signature.strokes.flatMap(\.points).allSatisfy { $0.force == nil })
     }
 
     func testCapturedSignatureRejectsFutureFormatVersion() throws {

@@ -3,3 +3,5 @@
 .swiftpm/
 DerivedData/
 Package.resolved
+xcuserdata/
+*.xcuserstate

@@ -104,6 +104,10 @@ Captured signatures store normalized vector points and timing, not bitmap
 images, so they can be saved as JSON and replayed as if they are being written.
 `CapturedSignature(jsonData:)` rejects future `formatVersion` values so apps do
 not silently load data written by a newer format.
+`CapturedSignatureReplayView(signature:)` preserves raw canvas-space framing by
+default for compatibility. Pass `trimsWhitespace: true`, or build a
+`CapturedSignatureRenderModel(signature:trimsWhitespace:)` once and reuse it, when
+a signature exported from a large drawing surface should fit its destination slot.
 
 ## Preview Catalog
 
@@ -118,7 +122,9 @@ not silently load data written by a newer format.
 
 The example app at `Examples/SignatureStudio` is the preview catalog for live
 personalization. It includes a draw mode for iPad + Apple Pencil and a tune mode
-for developers who want a programmatic signature.
+for developers who want a programmatic signature. Captured signatures can be
+exported from the draw mode as `DeveloperSignature.json` for bundling in a
+consuming app target.
 
 ## Public API
 
@@ -135,6 +141,7 @@ for developers who want a programmatic signature.
 - `CapturedSignatureStroke`: codable captured stroke with points and optional style metadata.
 - `CapturedSignaturePoint`: codable normalized point with timing and optional force.
 - `CapturedSignatureError`: captured-signature decoding errors.
+- `CapturedSignatureRenderModel`: precomputed replay geometry; build once per changed signature and reuse across replay views.
 - `CapturedSignatureReplayView`: SwiftUI replay view for a saved captured signature.
 - `SignatureCaptureView`: iOS-only Apple Pencil/touch capture surface.
 - `DeveloperSignatureAssets.defaultProfileImage`: generic system placeholder for custom composition.
@@ -143,6 +150,7 @@ for developers who want a programmatic signature.
 
 - The signature respects Reduce Motion and renders complete without animation when motion is reduced.
 - Captured signatures replay with the original point timing and respect Reduce Motion.
+- Captured-signature replay trims blank canvas margins by default before fitting the signature into its view.
 - `SignatureCaptureView` is available on iOS only because it uses PencilKit.
 - The card fades in once and replays the signature when it becomes visible in a scroll view on supported OS versions.
 - App icon lookup is best-effort. If the main bundle does not expose an icon through `CFBundleIcons`, the card still renders the profile image and text.

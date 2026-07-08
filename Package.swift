@@ -17,7 +17,10 @@ let package = Package(
         )
     ],
     targets: [
-        .target(name: "DeveloperSignatureKit"),
+        .target(
+            name: "DeveloperSignatureKit",
+            resources: [.process("Resources")]
+        ),
         .testTarget(
             name: "DeveloperSignatureKitTests",
             dependencies: ["DeveloperSignatureKit"]

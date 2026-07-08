@@ -85,7 +85,9 @@ CapturedSignatureReplayView(
 ```
 
 Captured signatures are normalized to the drawing canvas size. They preserve
-stroke timing so replay feels written instead of faded in. The format includes
+stroke timing so replay feels written instead of faded in. Replay trims empty
+capture-canvas whitespace by default; pass `trimsWhitespace: false` if the
+destination should preserve raw canvas-space placement. The format includes
 `formatVersion`, `canvasSize`, `strokes`, `duration`, and `createdAt`.
 `CapturedSignature(jsonData:)` rejects data with a newer `formatVersion` than
 the package understands, along with malformed canvas sizes, empty signatures,
@@ -105,7 +107,7 @@ to the `CapturedSignatureReplayView` ink and line width otherwise.
 - A tune tab for developers who want to adjust a generated signature.
 - A card preview that swaps between the captured signature and generated
   signature.
-- Pretty-printed JSON output for captured signatures.
+- An export button that shares captured signatures as `DeveloperSignature.json`.
 
 Generate the project with XcodeGen from the example folder:
 

@@ -129,10 +129,11 @@ private struct SignatureCaptureCanvas: UIViewRepresentable {
                 return
             }
 
-            signature.wrappedValue = CapturedSignature(
+            let capturedSignature = CapturedSignature(
                 drawing: canvasView.drawing,
                 canvasSize: canvasView.bounds.size
             )
+            signature.wrappedValue = capturedSignature.strokes.isEmpty ? nil : capturedSignature
         }
     }
 }

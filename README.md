@@ -154,9 +154,25 @@ For package-only work:
 
 ```bash
 swift test
+swift build --triple arm64-apple-ios17.0-simulator
 ```
 
-For app integration, build the consuming app target through Xcode or the repo's native Xcode verification tools. UI changes should be visually inspected in a preview, simulator, or device.
+The host test lane covers shared models and SwiftUI construction. The iOS
+simulator build is required for `SignatureCaptureView` because PencilKit code is
+compiled only on iOS. For app integration, build the consuming app target
+through Xcode or the repo's native Xcode verification tools. UI changes should
+be visually inspected in a preview, simulator, or device.
+
+For render-performance smoke checks:
+
+```bash
+swift test --filter DeveloperSignatureKitPerformanceTests
+```
+
+Those XCTest metrics host the SwiftUI signature, card, and captured replay views
+to catch hangs or obvious layout hot spots. Treat them as an early warning lane;
+animation hitch confidence still needs a Release build on a physical device with
+Instruments or an XCUITest performance scheme.
 
 For the iOS example app:
 
@@ -164,6 +180,7 @@ For the iOS example app:
 cd Examples/SignatureStudio
 xcodegen generate
 open SignatureStudio.xcodeproj
+xcodebuild -project SignatureStudio.xcodeproj -scheme SignatureStudio -destination 'generic/platform=iOS Simulator' build
 ```
 
 ## Release Status

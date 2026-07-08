@@ -9,7 +9,7 @@ let message = "WalkLock is built to help you turn movement into real phone freed
 let profileImage = Image("andreas_pfp")
 ```
 
-The package supplies the name card, app-icon lookup, generic profile placeholder, and signature animation. WalkLock should pass its own profile image asset but should not pass `ViewModel`, HealthKit state, analytics services, or settings navigation state into this component.
+The package supplies the name card, app-icon lookup, generic profile placeholder, signature rendering, and signature replay helpers. WalkLock should pass its own profile image asset but should not pass `ViewModel`, HealthKit state, analytics services, or settings navigation state into this component.
 
 ## Ownership Boundary
 
@@ -18,7 +18,8 @@ The package supplies the name card, app-icon lookup, generic profile placeholder
 - developer name and role row
 - app-icon plus profile-image stack
 - thank-you and personalization copy layout
-- signature rendering and replay behavior
+- string-driven, programmatic, and captured signature rendering
+- signature animation and replay behavior
 - generic profile placeholder
 
 The consuming app owns:
@@ -30,7 +31,7 @@ The consuming app owns:
 
 ## Scope Guard
 
-This package owns only the reusable settings-footer card. Do not move portfolio screens, impact views, shader demos, or broader about-page surfaces here. Those belong in their own package or app-local code.
+This package owns reusable developer-signature presentation: the settings-footer card, generated signatures, captured-signature replay, and the iOS capture surface. Do not move portfolio screens, impact views, shader demos, analytics, settings navigation, or broader about-page surfaces here. Those belong in their own package or app-local code.
 
 Expected WalkLock callsite:
 

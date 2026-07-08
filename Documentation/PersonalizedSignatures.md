@@ -34,21 +34,24 @@ DeveloperSignatureCard(
 )
 ```
 
+Style values are clamped to supported ranges on initialization, mutation, and
+JSON decoding so persisted settings cannot produce pathological layouts.
+
 Parameter guide:
 
 - `ink`: RGBA signature color.
-- `lineWidth`: stroke thickness.
-- `slant`: horizontal handwriting lean.
-- `characterSpacing`: spacing between generated glyphs.
-- `wordSpacing`: spacing for spaces in the input string.
-- `roundedness`: rounded endpoints and joins when near `1`, sharper endpoints
-  when near `0`.
-- `baselineWobble`: deterministic per-character vertical variation.
-- `scaleVariance`: deterministic per-character size variation.
-- `flourishStrength`: width emphasis for expressive glyphs such as initials.
-- `uppercaseEmphasis`: scale multiplier for uppercase characters.
-- `replaySpeed`: draw-in animation speed.
-- `animationDelay`: delay before replay begins.
+- `lineWidth`: stroke thickness, clamped to `1.0...8.0`.
+- `slant`: horizontal handwriting lean, clamped to `-0.25...0.60`.
+- `characterSpacing`: spacing between generated glyphs, clamped to `-0.12...0.16`.
+- `wordSpacing`: spacing for spaces in the input string, clamped to `0.12...0.80`.
+- `roundedness`: endpoint and join mode, clamped to `0...1`; values below `0.5`
+  render with sharper caps and joins, and values at or above `0.5` render rounded.
+- `baselineWobble`: deterministic per-character vertical variation, clamped to `0...1`.
+- `scaleVariance`: deterministic per-character size variation, clamped to `0...1`.
+- `flourishStrength`: width emphasis for expressive glyphs such as initials, clamped to `0.65...1.50`.
+- `uppercaseEmphasis`: scale multiplier for uppercase characters, clamped to `0.70...1.35`.
+- `replaySpeed`: draw-in animation speed, clamped to `0.25...3.0`.
+- `animationDelay`: delay before replay begins, clamped to `0...5`.
 - `seed`: deterministic personalization seed.
 
 `ProgrammaticSignatureStyle` is `Codable`, `Equatable`, and `Sendable`, so apps
@@ -85,7 +88,9 @@ Captured signatures are normalized to the drawing canvas size. They preserve
 stroke timing so replay feels written instead of faded in. The format includes
 `formatVersion`, `canvasSize`, `strokes`, `duration`, and `createdAt`.
 `CapturedSignature(jsonData:)` rejects data with a newer `formatVersion` than
-the package understands.
+the package understands, along with malformed canvas sizes, empty signatures,
+one-point strokes, invalid coordinates, non-monotonic timing, invalid force
+values, invalid line widths, and durations shorter than the captured points.
 
 Each `CapturedSignaturePoint` stores normalized `x` and `y` coordinates, a
 `timeOffset`, and optional Pencil force. `CapturedSignatureStroke` can carry ink

@@ -5,7 +5,8 @@ signature before using it in a settings footer.
 
 It has two modes:
 
-- Draw with Apple Pencil or touch, then replay the captured vector signature.
+- Draw with Apple Pencil or touch, then replay and export the captured vector
+  signature as `DeveloperSignature.json` from the bottom toolbar.
 - Tune a generated signature with line width, slant, spacing, roundedness,
   baseline wobble, scale variance, flourish, uppercase emphasis, and replay
   speed.

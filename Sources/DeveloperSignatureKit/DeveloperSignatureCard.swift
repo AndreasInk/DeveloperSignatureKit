@@ -208,12 +208,7 @@ public struct AndreasDeveloperSignatureCard: View {
 
     public var body: some View {
         DeveloperSignatureCard(
-            signature: AndreasSignatureView(
-                color: signatureColor,
-                lineWidth: signatureLineWidth,
-                animatesOnAppear: signatureAnimatesOnAppear,
-                animationDelay: signatureAnimationDelay
-            ),
+            signature: signatureView,
             personalizationMessage: personalizationMessage,
             developerName: developerName,
             role: role,
@@ -223,6 +218,26 @@ public struct AndreasDeveloperSignatureCard: View {
             appIconImage: appIconImage,
             showsAppIcon: showsAppIcon
         )
+    }
+
+    @ViewBuilder
+    private var signatureView: some View {
+        if let capturedSignature = AndreasSignatureResource.signature {
+            CapturedSignatureReplayView(
+                signature: capturedSignature,
+                color: signatureColor,
+                lineWidth: signatureLineWidth,
+                animatesOnAppear: signatureAnimatesOnAppear,
+                animationDelay: signatureAnimationDelay
+            )
+        } else {
+            AndreasSignatureView(
+                color: signatureColor,
+                lineWidth: signatureLineWidth,
+                animatesOnAppear: signatureAnimatesOnAppear,
+                animationDelay: signatureAnimationDelay
+            )
+        }
     }
 }
 

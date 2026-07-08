@@ -16,17 +16,20 @@ public struct SignatureCaptureView: View {
     private let ink: SignatureInk
     private let lineWidth: CGFloat
     private let replaySpeed: Double
+    private let replayToken: Int
 
     public init(
         signature: Binding<CapturedSignature?>,
         ink: SignatureInk = .developerBlue,
         lineWidth: CGFloat = 3.2,
-        replaySpeed: Double = 1.0
+        replaySpeed: Double = 1.0,
+        replayToken: Int = 0
     ) {
         self._signature = signature
         self.ink = ink
         self.lineWidth = lineWidth
         self.replaySpeed = replaySpeed
+        self.replayToken = replayToken
     }
 
     public var body: some View {
@@ -36,7 +39,7 @@ public struct SignatureCaptureView: View {
                 ink: ink,
                 lineWidth: lineWidth
             )
-            .frame(minHeight: 180)
+            .frame(height: 180)
             .background(Color(.secondarySystemGroupedBackground))
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay {
@@ -71,6 +74,7 @@ public struct SignatureCaptureView: View {
                     lineWidth: lineWidth,
                     replaySpeed: replaySpeed
                 )
+                .id(replayToken)
                 .frame(height: 72)
                 .padding(.horizontal, 8)
                 .accessibilityLabel("Captured signature replay")

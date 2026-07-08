@@ -189,10 +189,12 @@ public enum CapturedSignatureError: Error, Equatable {
 public struct CapturedSignatureReplayView: View {
     private let signature: CapturedSignature
     private let ink: SignatureInk
+    private let colorOverride: Color?
     private let lineWidth: CGFloat
     private let animatesOnAppear: Bool
     private let animationDelay: TimeInterval
     private let replaySpeed: Double
+    private let trimsWhitespace: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress: Double = 0
@@ -201,33 +203,39 @@ public struct CapturedSignatureReplayView: View {
     public init(
         signature: CapturedSignature,
         ink: SignatureInk = .developerBlue,
+        color: Color? = nil,
         lineWidth: CGFloat = 3.2,
         animatesOnAppear: Bool = true,
         animationDelay: TimeInterval = 0.18,
-        replaySpeed: Double = 1.0
+        replaySpeed: Double = 1.0,
+        trimsWhitespace: Bool = true
     ) {
         self.signature = signature
         self.ink = ink
+        self.colorOverride = color
         self.lineWidth = lineWidth
         self.animatesOnAppear = animatesOnAppear
         self.animationDelay = animationDelay
         self.replaySpeed = replaySpeed
+        self.trimsWhitespace = trimsWhitespace
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let drawingRect = signature.drawingRect(in: proxy.size)
+            let sourceBounds = signature.sourceBounds(trimsWhitespace: trimsWhitespace)
+            let drawingRect = signature.drawingRect(in: proxy.size, sourceBounds: sourceBounds)
 
             ZStack {
                 ForEach(Array(signature.strokes.enumerated()), id: \.offset) { _, stroke in
                     CapturedSignatureReplayShape(
                         signature: signature,
                         stroke: stroke,
+                        sourceBounds: sourceBounds,
                         drawingRect: drawingRect,
                         progress: renderedProgress
                     )
                     .stroke(
-                        (stroke.ink ?? ink).color,
+                        colorOverride ?? (stroke.ink ?? ink).color,
                         style: StrokeStyle(
                             lineWidth: CGFloat(stroke.lineWidth ?? Double(lineWidth)),
                             lineCap: .round,
@@ -238,7 +246,7 @@ public struct CapturedSignatureReplayView: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
-        .aspectRatio(signature.aspectRatio, contentMode: .fit)
+        .aspectRatio(signature.aspectRatio(trimsWhitespace: trimsWhitespace), contentMode: .fit)
         .onAppear(perform: animateSignatureIfNeeded)
         .onDisappear {
             animationTask?.cancel()
@@ -277,6 +285,7 @@ public struct CapturedSignatureReplayView: View {
 private struct CapturedSignatureReplayShape: Shape {
     let signature: CapturedSignature
     let stroke: CapturedSignatureStroke
+    let sourceBounds: CGRect
     let drawingRect: CGRect
     var progress: Double
 
@@ -303,32 +312,39 @@ private struct CapturedSignatureReplayShape: Shape {
             return
         }
 
-        path.move(to: first.point(in: drawingRect))
+        path.move(to: first.point(in: drawingRect, sourceBounds: sourceBounds))
 
         var previous = first
         for point in stroke.points.dropFirst() {
             if point.timeOffset <= targetTime {
-                path.addLine(to: point.point(in: drawingRect))
+                path.addLine(to: point.point(in: drawingRect, sourceBounds: sourceBounds))
                 previous = point
                 continue
             }
 
             let span = max(0.001, point.timeOffset - previous.timeOffset)
             let localProgress = min(max((targetTime - previous.timeOffset) / span, 0), 1)
-            path.addLine(to: previous.interpolated(to: point, progress: localProgress).point(in: drawingRect))
+            path.addLine(to: previous
+                .interpolated(to: point, progress: localProgress)
+                .point(in: drawingRect, sourceBounds: sourceBounds))
             return
         }
     }
 }
 
 private extension CapturedSignature {
-    var aspectRatio: CGFloat {
+    func aspectRatio(trimsWhitespace: Bool) -> CGFloat {
         guard canvasSize.height > 0 else { return 2.4 }
-        return max(0.2, CGFloat(canvasSize.width / canvasSize.height))
+
+        let sourceBounds = sourceBounds(trimsWhitespace: trimsWhitespace)
+        let canvasAspectRatio = CGFloat(canvasSize.width / canvasSize.height)
+        let sourceWidth = max(0.001, sourceBounds.width)
+        let sourceHeight = max(0.001, sourceBounds.height)
+        return max(0.2, (sourceWidth * canvasAspectRatio) / sourceHeight)
     }
 
-    func drawingRect(in rect: CGRect) -> CGRect {
-        let ratio = aspectRatio
+    func drawingRect(in rect: CGRect, sourceBounds: CGRect) -> CGRect {
+        let ratio = aspectRatio(sourceBounds: sourceBounds)
         let width = min(rect.width, rect.height * ratio)
         let height = width / ratio
         return CGRect(
@@ -339,16 +355,60 @@ private extension CapturedSignature {
         )
     }
 
-    func drawingRect(in size: CGSize) -> CGRect {
-        drawingRect(in: CGRect(origin: .zero, size: size))
+    func drawingRect(in size: CGSize, sourceBounds: CGRect) -> CGRect {
+        drawingRect(in: CGRect(origin: .zero, size: size), sourceBounds: sourceBounds)
+    }
+
+    func sourceBounds(trimsWhitespace: Bool) -> CGRect {
+        guard trimsWhitespace else {
+            return CGRect(x: 0, y: 0, width: 1, height: 1)
+        }
+
+        let points = strokes.flatMap(\.points)
+        guard !points.isEmpty else {
+            return CGRect(x: 0, y: 0, width: 1, height: 1)
+        }
+
+        let minX = points.map(\.x).min() ?? 0
+        let maxX = points.map(\.x).max() ?? 1
+        let minY = points.map(\.y).min() ?? 0
+        let maxY = points.map(\.y).max() ?? 1
+        let width = max(0.001, maxX - minX)
+        let height = max(0.001, maxY - minY)
+        let horizontalPadding = max(width * 0.14, 0.015)
+        let verticalPadding = max(height * 0.18, 0.025)
+
+        let paddedMinX = max(0, minX - horizontalPadding)
+        let paddedMaxX = min(1, maxX + horizontalPadding)
+        let paddedMinY = max(0, minY - verticalPadding)
+        let paddedMaxY = min(1, maxY + verticalPadding)
+
+        return CGRect(
+            x: paddedMinX,
+            y: paddedMinY,
+            width: max(0.001, paddedMaxX - paddedMinX),
+            height: max(0.001, paddedMaxY - paddedMinY)
+        )
+    }
+
+    func aspectRatio(sourceBounds: CGRect) -> CGFloat {
+        guard canvasSize.height > 0 else { return 2.4 }
+
+        let canvasAspectRatio = CGFloat(canvasSize.width / canvasSize.height)
+        let sourceWidth = max(0.001, sourceBounds.width)
+        let sourceHeight = max(0.001, sourceBounds.height)
+        return max(0.2, (sourceWidth * canvasAspectRatio) / sourceHeight)
     }
 }
 
 private extension CapturedSignaturePoint {
-    func point(in rect: CGRect) -> CGPoint {
-        CGPoint(
-            x: rect.minX + CGFloat(x) * rect.width,
-            y: rect.minY + CGFloat(y) * rect.height
+    func point(in rect: CGRect, sourceBounds: CGRect) -> CGPoint {
+        let normalizedX = (x - Double(sourceBounds.minX)) / max(0.001, Double(sourceBounds.width))
+        let normalizedY = (y - Double(sourceBounds.minY)) / max(0.001, Double(sourceBounds.height))
+
+        return CGPoint(
+            x: rect.minX + CGFloat(normalizedX) * rect.width,
+            y: rect.minY + CGFloat(normalizedY) * rect.height
         )
     }
 

@@ -104,6 +104,10 @@ Captured signatures store normalized vector points and timing, not bitmap
 images, so they can be saved as JSON and replayed as if they are being written.
 `CapturedSignature(jsonData:)` rejects future `formatVersion` values so apps do
 not silently load data written by a newer format.
+Replay trims empty capture-canvas whitespace by default so a signature exported
+from a large drawing surface still fits its destination slot. Pass
+`trimsWhitespace: false` to `CapturedSignatureReplayView` when raw canvas-space
+placement matters.
 
 ## Preview Catalog
 
@@ -118,7 +122,9 @@ not silently load data written by a newer format.
 
 The example app at `Examples/SignatureStudio` is the preview catalog for live
 personalization. It includes a draw mode for iPad + Apple Pencil and a tune mode
-for developers who want a programmatic signature.
+for developers who want a programmatic signature. Captured signatures can be
+exported from the draw mode as `DeveloperSignature.json` for bundling in a
+consuming app target.
 
 ## Public API
 
@@ -143,6 +149,7 @@ for developers who want a programmatic signature.
 
 - The signature respects Reduce Motion and renders complete without animation when motion is reduced.
 - Captured signatures replay with the original point timing and respect Reduce Motion.
+- Captured-signature replay trims blank canvas margins by default before fitting the signature into its view.
 - `SignatureCaptureView` is available on iOS only because it uses PencilKit.
 - The card fades in once and replays the signature when it becomes visible in a scroll view on supported OS versions.
 - App icon lookup is best-effort. If the main bundle does not expose an icon through `CFBundleIcons`, the card still renders the profile image and text.

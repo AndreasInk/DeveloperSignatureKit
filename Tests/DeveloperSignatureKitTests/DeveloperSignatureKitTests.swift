@@ -203,6 +203,14 @@ final class DeveloperSignatureKitTests: XCTestCase {
         XCTAssertEqual(decoded, CapturedSignature.sample)
     }
 
+    func testBundledAndreasSignatureLoadsFromResource() throws {
+        let signature = try XCTUnwrap(AndreasSignatureResource.signature)
+
+        XCTAssertEqual(signature.formatVersion, CapturedSignature.currentFormatVersion)
+        XCTAssertEqual(signature.strokes.count, 5)
+        XCTAssertGreaterThan(signature.duration, 0)
+    }
+
     func testCapturedSignatureRejectsFutureFormatVersion() throws {
         let futureSignature = CapturedSignature(
             formatVersion: CapturedSignature.currentFormatVersion + 1,
@@ -324,8 +332,10 @@ final class DeveloperSignatureKitTests: XCTestCase {
     func testCapturedSignatureReplayCanBeConstructedWithoutAnimation() {
         _ = CapturedSignatureReplayView(
             signature: .sample,
+            color: .blue,
             animatesOnAppear: false,
-            animationDelay: 0
+            animationDelay: 0,
+            trimsWhitespace: false
         )
     }
 }

@@ -1,11 +1,11 @@
+import CoreTransferable
 import DeveloperSignatureKit
+import Foundation
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
-    @State private var signatureText = "Your Name"
-    @State private var personalizationMessage = "Thanks for supporting the app."
-    @State private var capturedSignature: CapturedSignature?
-    @State private var style = ProgrammaticSignatureStyle(
+    private static let defaultStyle = ProgrammaticSignatureStyle(
         lineWidth: 3.2,
         slant: 0.24,
         roundedness: 1.0,
@@ -16,6 +16,24 @@ struct ContentView: View {
         replaySpeed: 1.0,
         seed: 42
     )
+
+    @State private var signatureText: String
+    @State private var personalizationMessage: String
+    @State private var capturedSignature: CapturedSignature?
+    @State private var style: ProgrammaticSignatureStyle
+    @State private var signatureReplayToken = 0
+
+    init(
+        signatureText: String = "Your Name",
+        personalizationMessage: String = "Thanks for supporting the app.",
+        capturedSignature: CapturedSignature? = nil,
+        style: ProgrammaticSignatureStyle = ContentView.defaultStyle
+    ) {
+        _signatureText = State(initialValue: signatureText)
+        _personalizationMessage = State(initialValue: personalizationMessage)
+        _capturedSignature = State(initialValue: capturedSignature)
+        _style = State(initialValue: style)
+    }
 
     var body: some View {
         NavigationStack {
@@ -41,7 +59,8 @@ struct ContentView: View {
                     signature: $capturedSignature,
                     ink: style.ink,
                     lineWidth: CGFloat(style.lineWidth),
-                    replaySpeed: style.replaySpeed
+                    replaySpeed: style.replaySpeed,
+                    replayToken: signatureReplayToken
                 )
 
                 cardPreview
@@ -50,6 +69,7 @@ struct ContentView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Captured JSON")
                             .font(.headline)
+
                         Text(signatureJSON(for: capturedSignature))
                             .font(.caption.monospaced())
                             .foregroundStyle(.secondary)
@@ -59,6 +79,13 @@ struct ContentView: View {
                 }
             }
             .padding()
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if #available(iOS 26.0, *) {
+                signatureBottomToolbar(for: capturedSignature)
+            } else {
+                // Fallback on earlier versions
+            }
         }
     }
 
@@ -90,6 +117,7 @@ struct ContentView: View {
                 cardPreview
             }
             .padding()
+            .safeAreaPadding(.bottom, 72)
         }
     }
 
@@ -103,6 +131,7 @@ struct ContentView: View {
                         lineWidth: CGFloat(style.lineWidth),
                         replaySpeed: style.replaySpeed
                     )
+                    .id(signatureReplayToken)
                 } else {
                     ProgrammaticSignatureView(signatureText, style: style)
                 }
@@ -117,6 +146,46 @@ struct ContentView: View {
         .background(.background)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .shadow(color: .black.opacity(0.08), radius: 12, y: 6)
+    }
+
+    @available(iOS 26.0, *)
+    private func signatureBottomToolbar(for signature: CapturedSignature?) -> some View {
+        VStack(spacing: 0) {
+
+            HStack(spacing: 12) {
+                Button {
+                    signatureReplayToken += 1
+                } label: {
+                    Label("Replay", systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(.glass)
+                .disabled(signature == nil)
+                .accessibilityLabel("Replay animation")
+                .accessibilityIdentifier("replay-signature-animation-button")
+
+                Spacer(minLength: 0)
+
+                if let signature {
+                    ShareLink(
+                        item: signatureExportFile(for: signature),
+                        preview: SharePreview("DeveloperSignature.json")
+                    ) {
+                        Label("Export JSON", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.glassProminent)
+                    .accessibilityIdentifier("export-signature-json-button")
+                } else {
+                    Button {} label: {
+                        Label("Export JSON", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.glassProminent)
+                    .disabled(true)
+                    .accessibilityIdentifier("export-signature-json-button")
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+        }
     }
 
     private func styleSlider(
@@ -147,20 +216,46 @@ struct ContentView: View {
     }
 
     private func signatureJSON(for signature: CapturedSignature) -> String {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-
-        guard
-            let data = try? signature.jsonData(encoder: encoder),
-            let string = String(data: data, encoding: .utf8)
-        else {
+        guard let string = String(data: signatureJSONData(for: signature), encoding: .utf8) else {
             return "{}"
         }
 
         return string
     }
+
+    private func signatureExportFile(for signature: CapturedSignature) -> SignatureExportFile {
+        SignatureExportFile(
+            filename: "DeveloperSignature.json",
+            data: signatureJSONData(for: signature)
+        )
+    }
+
+    private func signatureJSONData(for signature: CapturedSignature) -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+
+        return (try? signature.jsonData(encoder: encoder)) ?? Data("{}".utf8)
+    }
+}
+
+private struct SignatureExportFile: Transferable {
+    let filename: String
+    let data: Data
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .json) { exportFile in
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent(exportFile.filename)
+            try exportFile.data.write(to: url, options: .atomic)
+            return SentTransferredFile(url)
+        }
+    }
 }
 
 #Preview {
     ContentView()
+}
+
+#Preview("Captured Export") {
+    ContentView(capturedSignature: .sample)
 }

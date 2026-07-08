@@ -16,20 +16,26 @@ public struct SignatureCaptureView: View {
     private let ink: SignatureInk
     private let lineWidth: CGFloat
     private let replaySpeed: Double
+    private let previewAnimates: Bool
     private let replayToken: Int
+    private let renderModel: CapturedSignatureRenderModel?
 
     public init(
         signature: Binding<CapturedSignature?>,
         ink: SignatureInk = .developerBlue,
         lineWidth: CGFloat = 3.2,
         replaySpeed: Double = 1.0,
-        replayToken: Int = 0
+        previewAnimates: Bool = true,
+        replayToken: Int = 0,
+        renderModel: CapturedSignatureRenderModel? = nil
     ) {
         self._signature = signature
         self.ink = ink
         self.lineWidth = lineWidth
         self.replaySpeed = replaySpeed
+        self.previewAnimates = previewAnimates
         self.replayToken = replayToken
+        self.renderModel = renderModel
     }
 
     public var body: some View {
@@ -68,16 +74,31 @@ public struct SignatureCaptureView: View {
             }
 
             if let signature {
-                CapturedSignatureReplayView(
-                    signature: signature,
-                    ink: ink,
-                    lineWidth: lineWidth,
-                    replaySpeed: replaySpeed
-                )
-                .id(replayToken)
-                .frame(height: 72)
-                .padding(.horizontal, 8)
-                .accessibilityLabel("Captured signature replay")
+                if let renderModel {
+                    CapturedSignatureReplayView(
+                        renderModel: renderModel,
+                        ink: ink,
+                        lineWidth: lineWidth,
+                        animatesOnAppear: previewAnimates,
+                        replaySpeed: replaySpeed
+                    )
+                    .id(replayToken)
+                    .frame(height: 72)
+                    .padding(.horizontal, 8)
+                    .accessibilityLabel("Captured signature replay")
+                } else {
+                    CapturedSignatureReplayView(
+                        signature: signature,
+                        ink: ink,
+                        lineWidth: lineWidth,
+                        animatesOnAppear: previewAnimates,
+                        replaySpeed: replaySpeed
+                    )
+                    .id(replayToken)
+                    .frame(height: 72)
+                    .padding(.horizontal, 8)
+                    .accessibilityLabel("Captured signature replay")
+                }
             }
         }
     }
@@ -98,15 +119,16 @@ private struct SignatureCaptureCanvas: UIViewRepresentable {
         canvasView.drawingPolicy = .anyInput
         canvasView.alwaysBounceVertical = false
         canvasView.alwaysBounceHorizontal = false
-        canvasView.tool = PKInkingTool(.pen, color: UIColor(signatureInk: ink), width: lineWidth)
+        context.coordinator.updateToolIfNeeded(on: canvasView, ink: ink, lineWidth: lineWidth)
         return canvasView
     }
 
     func updateUIView(_ canvasView: PKCanvasView, context: Context) {
-        canvasView.tool = PKInkingTool(.pen, color: UIColor(signatureInk: ink), width: lineWidth)
+        context.coordinator.updateToolIfNeeded(on: canvasView, ink: ink, lineWidth: lineWidth)
         context.coordinator.signature = $signature
 
         if signature == nil, !canvasView.drawing.strokes.isEmpty {
+            context.coordinator.cancelPendingSignatureUpdate()
             context.coordinator.isApplyingExternalChange = true
             canvasView.drawing = PKDrawing()
             context.coordinator.isApplyingExternalChange = false
@@ -120,24 +142,86 @@ private struct SignatureCaptureCanvas: UIViewRepresentable {
     final class Coordinator: NSObject, PKCanvasViewDelegate {
         var signature: Binding<CapturedSignature?>
         var isApplyingExternalChange = false
+        private var lastToolInk: SignatureInk?
+        private var lastToolLineWidth: CGFloat?
+        private var lastSignatureEmitTime: TimeInterval = 0
+        private var pendingSignatureTask: Task<Void, Never>?
+        private let minimumSignatureEmitInterval: TimeInterval = 0.18
 
         init(signature: Binding<CapturedSignature?>) {
             self.signature = signature
+        }
+
+        deinit {
+            pendingSignatureTask?.cancel()
+        }
+
+        func updateToolIfNeeded(on canvasView: PKCanvasView, ink: SignatureInk, lineWidth: CGFloat) {
+            guard lastToolInk != ink || lastToolLineWidth != lineWidth else {
+                return
+            }
+
+            canvasView.tool = PKInkingTool(.pen, color: UIColor(signatureInk: ink), width: lineWidth)
+            lastToolInk = ink
+            lastToolLineWidth = lineWidth
+        }
+
+        func cancelPendingSignatureUpdate() {
+            pendingSignatureTask?.cancel()
+            pendingSignatureTask = nil
         }
 
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
             guard !isApplyingExternalChange else { return }
 
             if canvasView.drawing.strokes.isEmpty {
+                cancelPendingSignatureUpdate()
                 signature.wrappedValue = nil
                 return
             }
 
+            scheduleSignatureUpdate(from: canvasView)
+        }
+
+        private func scheduleSignatureUpdate(from canvasView: PKCanvasView) {
+            guard pendingSignatureTask == nil else {
+                return
+            }
+
+            let now = CACurrentMediaTime()
+            let elapsed = now - lastSignatureEmitTime
+            let delay = max(0, minimumSignatureEmitInterval - elapsed)
+
+            guard delay > 0 else {
+                publishSignature(from: canvasView)
+                return
+            }
+
+            pendingSignatureTask = Task { @MainActor [weak self, weak canvasView] in
+                let nanoseconds = UInt64(delay * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: nanoseconds)
+                guard let self, let canvasView, !Task.isCancelled else { return }
+                self.pendingSignatureTask = nil
+                self.publishSignature(from: canvasView)
+            }
+        }
+
+        private func publishSignature(from canvasView: PKCanvasView) {
+            guard !canvasView.drawing.strokes.isEmpty else {
+                signature.wrappedValue = nil
+                return
+            }
+
+            lastSignatureEmitTime = CACurrentMediaTime()
             let capturedSignature = CapturedSignature(
                 drawing: canvasView.drawing,
                 canvasSize: canvasView.bounds.size
             )
-            signature.wrappedValue = capturedSignature.strokes.isEmpty ? nil : capturedSignature
+            guard !capturedSignature.strokes.isEmpty else {
+                return
+            }
+
+            signature.wrappedValue = capturedSignature
         }
     }
 }

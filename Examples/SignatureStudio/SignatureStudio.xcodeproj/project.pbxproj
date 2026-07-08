@@ -10,6 +10,7 @@
 		6FAC70F21500952C93DDAA2A /* SignatureStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA084C49823EE3A28C860A1C /* SignatureStudioApp.swift */; };
 		A49A04D7EC7A2688A6644E2F /* DeveloperSignatureKit in Frameworks */ = {isa = PBXBuildFile; productRef = F0A1BCD2458A8BBB4F4F60F0 /* DeveloperSignatureKit */; };
 		B03CCA7500A8E2AA2D4A2AD3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA6266C7868CC5C61689F03A /* ContentView.swift */; };
+		DFBD39E598BEB772760286E9 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FDAFC83EF9F6168C3102F639 /* LaunchScreen.storyboard */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -17,6 +18,7 @@
 		AA084C49823EE3A28C860A1C /* SignatureStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignatureStudioApp.swift; sourceTree = "<group>"; };
 		AA6266C7868CC5C61689F03A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E74CD7AD8A1F21A88AE53E3D /* DeveloperSignatureKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DeveloperSignatureKit; path = ../..; sourceTree = SOURCE_ROOT; };
+		FDAFC83EF9F6168C3102F639 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -60,6 +62,7 @@
 			isa = PBXGroup;
 			children = (
 				AA6266C7868CC5C61689F03A /* ContentView.swift */,
+				FDAFC83EF9F6168C3102F639 /* LaunchScreen.storyboard */,
 				AA084C49823EE3A28C860A1C /* SignatureStudioApp.swift */,
 			);
 			path = SignatureStudioApp;
@@ -73,6 +76,7 @@
 			buildConfigurationList = 60641D75EE30659B3B0AAF2E /* Build configuration list for PBXNativeTarget "SignatureStudio" */;
 			buildPhases = (
 				70A8BD487C52A58E57DE9BE0 /* Sources */,
+				0584E7D024F1AA5F35C2A708 /* Resources */,
 				BC2AFAE418B5109425AC690C /* Frameworks */,
 			);
 			buildRules = (
@@ -118,6 +122,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		0584E7D024F1AA5F35C2A708 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DFBD39E598BEB772760286E9 /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		70A8BD487C52A58E57DE9BE0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -139,6 +154,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -157,6 +173,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

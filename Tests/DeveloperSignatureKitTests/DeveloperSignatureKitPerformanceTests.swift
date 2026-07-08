@@ -49,9 +49,11 @@ final class DeveloperSignatureKitPerformanceTests: XCTestCase {
 
     @MainActor
     func testCapturedSignatureReplayRenderSmokePerformance() throws {
+        let renderModel = CapturedSignatureRenderModel(signature: .performanceSample)
+
         measureRenderPerformance {
             CapturedSignatureReplayView(
-                signature: .performanceSample,
+                renderModel: renderModel,
                 animatesOnAppear: false,
                 animationDelay: 0
             )

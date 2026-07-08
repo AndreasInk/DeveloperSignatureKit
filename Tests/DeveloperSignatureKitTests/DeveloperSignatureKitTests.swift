@@ -338,4 +338,16 @@ final class DeveloperSignatureKitTests: XCTestCase {
             trimsWhitespace: false
         )
     }
+
+    @MainActor
+    func testCapturedSignatureReplayCanUsePrecomputedRenderModel() {
+        let renderModel = CapturedSignatureRenderModel(signature: .sample)
+
+        _ = CapturedSignatureReplayView(
+            renderModel: renderModel,
+            color: .blue,
+            animatesOnAppear: false,
+            animationDelay: 0
+        )
+    }
 }

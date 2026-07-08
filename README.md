@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/1a2f5dd4-19a0-404a-a155-fa807f4db984
 Use Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.2.0")
+.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.3.0")
 ```
 
 Then add the `DeveloperSignatureKit` product to the app target that renders the settings footer.
@@ -150,7 +150,7 @@ consuming app target.
 
 - The signature respects Reduce Motion and renders complete without animation when motion is reduced.
 - Captured signatures replay with the original point timing and respect Reduce Motion.
-- Captured-signature replay trims blank canvas margins by default before fitting the signature into its view.
+- `CapturedSignatureReplayView(signature:)` preserves raw canvas-space framing by default; pass `trimsWhitespace: true` or reuse a trimmed `CapturedSignatureRenderModel` when the signature should fit tightly.
 - `SignatureCaptureView` is available on iOS only because it uses PencilKit.
 - The card fades in once and replays the signature when it becomes visible in a scroll view on supported OS versions.
 - App icon lookup is best-effort. If the main bundle does not expose an icon through `CFBundleIcons`, the card still renders the profile image and text.
@@ -195,5 +195,5 @@ xcodebuild -project SignatureStudio.xcodeproj -scheme SignatureStudio -destinati
 
 - Personal profile photos are app-provided, not bundled.
 - The README includes a preview catalog.
-- Current semantic version: `1.2.0`.
+- Current semantic version: `1.3.0`.
 - Consumers should use version requirements instead of branch tracking.

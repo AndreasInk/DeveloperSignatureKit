@@ -12,6 +12,11 @@ final class DeveloperSignatureKitTests: XCTestCase {
     }
 
     @MainActor
+    func testBundledAndreasProfileImageCanBeConstructed() {
+        _ = DeveloperSignatureAssets.andreasProfileImage
+    }
+
+    @MainActor
     func testGenericCardAcceptsCustomImagesAndSignature() {
         _ = DeveloperSignatureCard(
             signature: Text("Signature"),

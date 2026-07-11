@@ -9,7 +9,7 @@ let message = "WalkLock is built to help you turn movement into real phone freed
 let profileImage = Image("andreas_pfp")
 ```
 
-The package supplies the name card, app-icon lookup, generic profile placeholder, signature rendering, and signature replay helpers. WalkLock should pass its own profile image asset but should not pass `ViewModel`, HealthKit state, analytics services, or settings navigation state into this component.
+The package supplies the name card, app-icon lookup, Andreas portrait, generic profile placeholder, signature rendering, and signature replay helpers. WalkLock may pass its own profile image override but should not pass `ViewModel`, HealthKit state, analytics services, or settings navigation state into this component.
 
 ## Ownership Boundary
 
@@ -20,7 +20,8 @@ The package supplies the name card, app-icon lookup, generic profile placeholder
 - thank-you and personalization copy layout
 - string-driven, programmatic, and captured signature rendering
 - signature animation and replay behavior
-- generic profile placeholder
+- bundled Andreas portrait for `AndreasDeveloperSignatureCard`
+- generic profile placeholder for `DeveloperSignatureCard`
 
 The consuming app owns:
 
@@ -46,4 +47,4 @@ AndreasDeveloperSignatureCard(
 
 ## Release Guidance
 
-Use a private repository while the API is still specific to Andreas apps. Public consumers should depend on a semantic version and provide their own profile-image assets.
+Use a private repository while the API is still specific to Andreas apps. Public consumers should depend on a semantic version and provide their own profile-image assets when using the generic card or overriding the Andreas convenience card.

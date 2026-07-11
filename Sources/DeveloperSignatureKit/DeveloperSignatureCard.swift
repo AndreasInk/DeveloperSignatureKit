@@ -214,7 +214,7 @@ public struct AndreasDeveloperSignatureCard: View {
             role: role,
             thankYouTitle: thankYouTitle,
             thankYouMessage: thankYouMessage,
-            profileImage: profileImage,
+            profileImage: profileImage ?? DeveloperSignatureAssets.andreasProfileImage,
             appIconImage: appIconImage,
             showsAppIcon: showsAppIcon
         )
@@ -244,6 +244,25 @@ public struct AndreasDeveloperSignatureCard: View {
 
 /// Public image helpers for consumers that want to compose their own card.
 public enum DeveloperSignatureAssets {
+    public static var andreasProfileImage: Image {
+        guard
+            let url = Bundle.module.url(forResource: "AndreasProfile", withExtension: "png"),
+            let data = try? Data(contentsOf: url)
+        else {
+            return defaultProfileImage
+        }
+
+        #if os(iOS) || os(tvOS) || os(visionOS)
+        guard let image = UIImage(data: data) else { return defaultProfileImage }
+        return Image(uiImage: image)
+        #elseif os(macOS)
+        guard let image = NSImage(data: data) else { return defaultProfileImage }
+        return Image(nsImage: image)
+        #else
+        return defaultProfileImage
+        #endif
+    }
+
     public static var defaultProfileImage: Image {
         Image(systemName: "person.crop.circle.fill")
     }

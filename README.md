@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/1a2f5dd4-19a0-404a-a155-fa807f4db984
 Use Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.3.0")
+.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.4.0")
 ```
 
 Then add the `DeveloperSignatureKit` product to the app target that renders the settings footer.
@@ -47,13 +47,30 @@ If `appIconImage` is nil and `showsAppIcon` is true, the card attempts to read t
 SignedSignatureView("Andreas Ink")
 ```
 
-The alphabet supports `A-Z`, lowercase input rendered as smaller follow-on strokes, spaces, hyphen, period, apostrophes, and simple diacritics that fold to a base letter. Validate a string before shipping it:
+The alphabet supports `A-Z`, lowercase input rendered as smaller follow-on strokes, spaces, hyphen, comma, period, apostrophes, and simple diacritics that fold to a base letter. Validate a string before shipping it:
 
 ```swift
 let unsupported = SignedSignatureAlphabet.unsupportedCharacters(in: "Ava 2.0!")
 ```
 
 See [SignedAlphabet.md](Documentation/SignedAlphabet.md) for supported input and preview validation notes.
+
+## Deterministic Playback
+
+For scrubbers, synchronized UI, or custom animation timing, construct a
+`SignedSignaturePlayback` once and supply the current global ink progress. The
+same deterministic arc-length plan drives both visible ink and the pen tip:
+
+```swift
+let playback = SignedSignaturePlayback("Hi, I’m Andreas Ink.")
+SignedSignatureView(playback: playback, revealProgress: timelineProgress)
+let penTip = playback.normalizedPenTip(at: timelineProgress)
+```
+
+Whitespace and unsupported characters use no playback time. `revealProgress`
+is safely clamped: `NaN` and negative infinity behave as zero; positive
+infinity behaves as one. A string with no drawable ink returns `nil` for its
+pen tip.
 
 ## Programmatic Personalization
 
@@ -132,6 +149,7 @@ consuming app target.
 - `DeveloperSignatureCard`: generic card with custom signature, copy, profile image, and app icon options.
 - `AndreasSignatureView`: animated SwiftUI vector signature.
 - `SignedSignatureView`: string-driven SwiftUI vector signature backed by the built-in signed alphabet.
+- `SignedSignaturePlayback`: deterministic global ink timeline and normalized pen-tip lookup for `SignedSignatureView`.
 - `SignedSignatureAlphabet`: validation helpers for supported signature text.
 - `ProgrammaticSignatureView`: string-driven signature with tunable personal style parameters.
 - `ProgrammaticSignatureStyle`: codable style model for generated signatures.
@@ -195,5 +213,5 @@ xcodebuild -project SignatureStudio.xcodeproj -scheme SignatureStudio -destinati
 
 - Personal profile photos are app-provided, not bundled.
 - The README includes a preview catalog.
-- Current semantic version: `1.3.0`.
+- Current semantic version: `1.4.0`.
 - Consumers should use version requirements instead of branch tracking.

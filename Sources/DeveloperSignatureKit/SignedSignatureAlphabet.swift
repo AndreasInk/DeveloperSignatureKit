@@ -4,7 +4,7 @@ import Foundation
 public enum SignedSignatureAlphabet {
     /// Characters the built-in signed alphabet can render.
     public static let supportedCharacters: Set<Character> = Set(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz -'.’"
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz -,'.’"
     )
 
     /// Returns true when every character in `text` can be rendered.
@@ -54,5 +54,5 @@ public enum SignedSignatureAlphabet {
         String(character).rangeOfCharacter(from: .lowercaseLetters) != nil
     }
 
-    private static let renderableKeys: Set<Character> = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZ-'.")
+    private static let renderableKeys: Set<Character> = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZ-,'.")
 }

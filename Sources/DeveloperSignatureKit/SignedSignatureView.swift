@@ -13,9 +13,11 @@ public struct SignedSignatureView: View {
     private let animatesOnAppear: Bool
     private let animationDelay: TimeInterval
     private let animationDuration: TimeInterval?
-    private let characterSpacing: CGFloat
-    private let wordSpacing: CGFloat
-    private let style: ProgrammaticSignatureStyle
+    let characterSpacing: CGFloat
+    let wordSpacing: CGFloat
+    let style: ProgrammaticSignatureStyle
+    private let playback: SignedSignaturePlayback?
+    private let explicitRevealProgress: CGFloat?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealProgress: CGFloat = 0
@@ -41,9 +43,42 @@ public struct SignedSignatureView: View {
         self.characterSpacing = characterSpacing
         self.wordSpacing = wordSpacing
         self.style = style
+        self.playback = nil
+        self.explicitRevealProgress = nil
+    }
+
+    /// Renders a caller-controlled, arc-length-based playback of a signature.
+    ///
+    /// Unlike the string initializer's appearance animation, `revealProgress`
+    /// is deterministic and is shared by every stroke in reading order.
+    public init(
+        playback: SignedSignaturePlayback,
+        revealProgress: CGFloat,
+        color: Color = Color(red: 0.0, green: 0.16, blue: 0.95),
+        lineWidth: CGFloat = 3.2
+    ) {
+        self.text = playback.text
+        self.color = color
+        self.lineWidth = lineWidth
+        self.animatesOnAppear = false
+        self.animationDelay = 0
+        self.animationDuration = nil
+        self.characterSpacing = playback.characterSpacing
+        self.wordSpacing = playback.wordSpacing
+        self.style = playback.style
+        self.playback = playback
+        self.explicitRevealProgress = revealProgress
     }
 
     public var body: some View {
+        if let playback, let explicitRevealProgress {
+            explicitPlaybackBody(playback: playback, revealProgress: explicitRevealProgress)
+        } else {
+            autonomousBody
+        }
+    }
+
+    private var autonomousBody: some View {
         GeometryReader { proxy in
             let layout = SignedSignatureLayout(
                 text: text,
@@ -86,6 +121,36 @@ public struct SignedSignatureView: View {
             animationTask?.cancel()
         }
         .accessibilityLabel("Signature for \(text)")
+    }
+
+    private func explicitPlaybackBody(playback: SignedSignaturePlayback, revealProgress: CGFloat) -> some View {
+        GeometryReader { proxy in
+            let plan = playback.plan
+            let scale = max(0.1, min(proxy.size.width / max(plan.width, 1), proxy.size.height))
+            let yOffset = (proxy.size.height - scale) / 2
+
+            ZStack {
+                ForEach(SignedSignatureLineCap.allCases) { lineCap in
+                    plan.path(
+                        through: revealProgress,
+                        lineCap: lineCap,
+                        scale: scale,
+                        yOffset: yOffset
+                    )
+                    .stroke(
+                        color,
+                        style: StrokeStyle(
+                            lineWidth: scaledLineWidth(scale: scale),
+                            lineCap: resolvedLineCap(for: lineCap),
+                            lineJoin: resolvedLineJoin(for: lineCap)
+                        )
+                    )
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
+        }
+        .aspectRatio(playback.aspectRatio, contentMode: .fit)
+        .accessibilityLabel("Signature for \(playback.text)")
     }
 
     private var renderedProgress: CGFloat {
@@ -151,11 +216,11 @@ public struct SignedSignatureView: View {
     }
 }
 
-private struct SignedSignatureLayout {
-    private let glyphs: [SignedSignatureLaidOutGlyph]
-    private let characterSpacing: CGFloat
-    private let wordSpacing: CGFloat
-    private let style: ProgrammaticSignatureStyle
+struct SignedSignatureLayout {
+    let glyphs: [SignedSignatureLaidOutGlyph]
+    let characterSpacing: CGFloat
+    let wordSpacing: CGFloat
+    let style: ProgrammaticSignatureStyle
 
     init(text: String, characterSpacing: CGFloat, wordSpacing: CGFloat, style: ProgrammaticSignatureStyle) {
         self.glyphs = text.enumerated().compactMap { index, character -> SignedSignatureLaidOutGlyph? in
@@ -267,7 +332,7 @@ private struct SignedSignatureLayout {
     }
 }
 
-private struct SignedSignatureLaidOutGlyph {
+struct SignedSignatureLaidOutGlyph {
     let glyph: SignedSignatureGlyph
     let scale: CGFloat
     let yOffset: CGFloat
@@ -299,7 +364,7 @@ private struct SignedSignatureLaidOutGlyph {
     }
 }
 
-private struct SignedSignatureGlyph {
+struct SignedSignatureGlyph {
     let width: CGFloat
     let strokes: [SignedSignatureStroke]
 
@@ -444,6 +509,9 @@ private struct SignedSignatureGlyph {
         ]),
         ".": glyph(0.18, [
             stroke([.move(0.09, 0.80), .curve(0.14, 0.82, 0.13, 0.89, 0.08, 0.88), .curve(0.03, 0.87, 0.04, 0.80, 0.09, 0.80)])
+        ]),
+        ",": glyph(0.18, [
+            stroke([.move(0.10, 0.79), .curve(0.15, 0.82, 0.13, 0.90, 0.07, 0.96), .curve(0.05, 0.92, 0.06, 0.86, 0.09, 0.83)])
         ])
     ]
 
@@ -459,12 +527,12 @@ private struct SignedSignatureGlyph {
     }
 }
 
-private struct SignedSignatureStroke {
+struct SignedSignatureStroke {
     let commands: [SignedSignatureCommand]
     let lineCap: SignedSignatureLineCap
 }
 
-private enum SignedSignatureLineCap: CaseIterable, Identifiable {
+enum SignedSignatureLineCap: CaseIterable, Identifiable, Sendable {
     case round
     case flat
 
@@ -489,7 +557,7 @@ private enum SignedSignatureLineCap: CaseIterable, Identifiable {
     }
 }
 
-private enum SignedSignatureCommand {
+enum SignedSignatureCommand: Sendable {
     case move(CGFloat, CGFloat)
     case line(CGFloat, CGFloat)
     case curve(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)
@@ -506,7 +574,7 @@ private enum SignedSignatureCommand {
     ) {
         switch self {
         case let .move(x, y):
-            path.move(to: point(
+            path.move(to: transformedPoint(
                 x,
                 y,
                 xOffset: xOffset,
@@ -518,7 +586,7 @@ private enum SignedSignatureCommand {
                 flourishScale: flourishScale
             ))
         case let .line(x, y):
-            path.addLine(to: point(
+            path.addLine(to: transformedPoint(
                 x,
                 y,
                 xOffset: xOffset,
@@ -531,7 +599,7 @@ private enum SignedSignatureCommand {
             ))
         case let .curve(control1X, control1Y, control2X, control2Y, endX, endY):
             path.addCurve(
-                to: point(
+                to: transformedPoint(
                     endX,
                     endY,
                     xOffset: xOffset,
@@ -542,7 +610,7 @@ private enum SignedSignatureCommand {
                     slant: slant,
                     flourishScale: flourishScale
                 ),
-                control1: point(
+                control1: transformedPoint(
                     control1X,
                     control1Y,
                     xOffset: xOffset,
@@ -553,7 +621,7 @@ private enum SignedSignatureCommand {
                     slant: slant,
                     flourishScale: flourishScale
                 ),
-                control2: point(
+                control2: transformedPoint(
                     control2X,
                     control2Y,
                     xOffset: xOffset,
@@ -568,7 +636,7 @@ private enum SignedSignatureCommand {
         }
     }
 
-    private func point(
+    func transformedPoint(
         _ x: CGFloat,
         _ y: CGFloat,
         xOffset: CGFloat,

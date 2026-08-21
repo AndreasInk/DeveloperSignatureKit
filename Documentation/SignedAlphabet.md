@@ -26,7 +26,7 @@ The alphabet renders:
 - `A` through `Z`
 - lowercase letters, rendered as smaller follow-on signed glyphs
 - spaces
-- hyphen, period, straight apostrophe, and curly apostrophe
+- hyphen, comma, period, straight apostrophe, and curly apostrophe
 - simple diacritics that fold to a supported base letter, such as `é` to `E`
 
 Unsupported characters are omitted from the rendered path. Validate input before

@@ -143,27 +143,6 @@ for developers who want a programmatic signature. Captured signatures can be
 exported from the draw mode as `DeveloperSignature.json` for bundling in a
 consuming app target.
 
-## Public API
-
-- `AndreasDeveloperSignatureCard`: convenience card for Andreas Ink apps.
-- `DeveloperSignatureCard`: generic card with custom signature, copy, profile image, and app icon options.
-- `AndreasSignatureView`: animated SwiftUI vector signature.
-- `SignedSignatureView`: string-driven SwiftUI vector signature backed by the built-in signed alphabet.
-- `SignedSignaturePlayback`: deterministic global ink timeline and normalized pen-tip lookup for `SignedSignatureView`.
-- `SignedSignatureAlphabet`: validation helpers for supported signature text.
-- `ProgrammaticSignatureView`: string-driven signature with tunable personal style parameters.
-- `ProgrammaticSignatureStyle`: codable style model for generated signatures.
-- `SignatureInk`: codable RGBA ink used by programmatic and captured signatures.
-- `CapturedSignature`: codable vector signature format with normalized points and timing.
-- `SignatureCanvasSize`: codable source canvas dimensions for captured signatures.
-- `CapturedSignatureStroke`: codable captured stroke with points and optional style metadata.
-- `CapturedSignaturePoint`: codable normalized point with timing and optional force.
-- `CapturedSignatureError`: captured-signature decoding errors.
-- `CapturedSignatureRenderModel`: precomputed replay geometry; build once per changed signature and reuse across replay views.
-- `CapturedSignatureReplayView`: SwiftUI replay view for a saved captured signature.
-- `SignatureCaptureView`: iOS-only Apple Pencil/touch capture surface.
-- `DeveloperSignatureAssets.defaultProfileImage`: generic system placeholder for custom composition.
-
 ## Behavior Notes
 
 - The signature respects Reduce Motion and renders complete without animation when motion is reduced.

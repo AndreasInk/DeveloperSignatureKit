@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/1a2f5dd4-19a0-404a-a155-fa807f4db984
 Use Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.4.0")
+.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.4.1")
 ```
 
 Then add the `DeveloperSignatureKit` product to the app target that renders the settings footer.
@@ -130,7 +130,8 @@ a signature exported from a large drawing surface should fit its destination slo
 
 | Preview | Use Case | Notes |
 | --- | --- | --- |
-| Default placeholder profile | Package default | No personal profile photo is bundled in the package. |
+| Andreas profile photo | `AndreasDeveloperSignatureCard` default | The convenience card uses the bundled Andreas portrait unless the app supplies an override. |
+| Default placeholder profile | Generic `DeveloperSignatureCard` default | Generic cards keep the system placeholder until the app supplies an image. |
 | App-provided profile image | Production app footer | Pass `profileImage: Image("YourProfileAsset")` from the consuming app target. |
 | Signed alphabet | String-driven signatures | Use `SignedSignatureView("Your Name")` and validate with `SignedSignatureAlphabet`. |
 | Programmatic styles | Developer-tuned signatures | Try line width, slant, spacing, roundedness, baseline wobble, scale variance, flourish, uppercase emphasis, replay speed, and seed changes. |
@@ -151,7 +152,7 @@ consuming app target.
 - `SignatureCaptureView` is available on iOS only because it uses PencilKit.
 - The card fades in once and replays the signature when it becomes visible in a scroll view on supported OS versions.
 - App icon lookup is best-effort. If the main bundle does not expose an icon through `CFBundleIcons`, the card still renders the profile image and text.
-- The package does not bundle a personal profile photo. Apps should pass their own `profileImage` when needed.
+- `AndreasDeveloperSignatureCard` bundles Andreas's current profile photo; generic cards remain app-customizable.
 
 ## Verification
 
@@ -190,7 +191,7 @@ xcodebuild -project SignatureStudio.xcodeproj -scheme SignatureStudio -destinati
 
 ## Release Status
 
-- Personal profile photos are app-provided, not bundled.
+- Generic personal profile photos are app-provided; the Andreas convenience card includes its named portrait.
 - The README includes a preview catalog.
-- Current semantic version: `1.4.0`.
+- Current semantic version: `1.4.1`.
 - Consumers should use version requirements instead of branch tracking.

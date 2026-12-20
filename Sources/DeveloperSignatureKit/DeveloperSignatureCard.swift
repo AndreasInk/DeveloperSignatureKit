@@ -220,25 +220,14 @@ public struct AndreasDeveloperSignatureCard: View {
         )
     }
 
-    @ViewBuilder
-    private var signatureView: some View {
-        if let capturedSignature = AndreasSignatureResource.signature {
-            CapturedSignatureReplayView(
-                signature: capturedSignature,
-                color: signatureColor,
-                lineWidth: signatureLineWidth,
-                animatesOnAppear: signatureAnimatesOnAppear,
-                animationDelay: signatureAnimationDelay,
-                trimsWhitespace: true
-            )
-        } else {
-            AndreasSignatureView(
-                color: signatureColor,
-                lineWidth: signatureLineWidth,
-                animatesOnAppear: signatureAnimatesOnAppear,
-                animationDelay: signatureAnimationDelay
-            )
-        }
+    // The named card always uses Andreas's original handwritten mark.
+    var signatureView: AndreasSignatureView {
+        AndreasSignatureView(
+            color: signatureColor,
+            lineWidth: signatureLineWidth,
+            animatesOnAppear: signatureAnimatesOnAppear,
+            animationDelay: signatureAnimationDelay
+        )
     }
 }
 

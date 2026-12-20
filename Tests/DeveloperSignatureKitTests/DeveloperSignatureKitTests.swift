@@ -208,14 +208,15 @@ final class DeveloperSignatureKitTests: XCTestCase {
         XCTAssertEqual(decoded, CapturedSignature.sample)
     }
 
-    func testBundledAndreasSignatureLoadsFromResource() throws {
-        let signature = try XCTUnwrap(AndreasSignatureResource.signature)
+    @MainActor
+    func testAndreasCardUsesOriginalHandwrittenSignature() {
+        let card = AndreasDeveloperSignatureCard(
+            personalizationMessage: "Thanks for using this app.",
+            signatureAnimatesOnAppear: false
+        )
 
-        XCTAssertEqual(signature.formatVersion, CapturedSignature.currentFormatVersion)
-        XCTAssertEqual(signature.strokes.count, 5)
-        XCTAssertGreaterThan(signature.duration, 0)
-        XCTAssertEqual(signature.createdAt, Date(timeIntervalSinceReferenceDate: 0))
-        XCTAssertTrue(signature.strokes.flatMap(\.points).allSatisfy { $0.force == nil })
+        XCTAssertTrue(type(of: card.signatureView) == AndreasSignatureView.self)
+        XCTAssertNil(Bundle.module.url(forResource: "AndreasSignature", withExtension: "json"))
     }
 
     func testCapturedSignatureRejectsFutureFormatVersion() throws {

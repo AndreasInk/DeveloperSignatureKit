@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/1a2f5dd4-19a0-404a-a155-fa807f4db984
 Use Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.4.1")
+.package(url: "https://github.com/AndreasInk/DeveloperSignatureKit.git", from: "1.4.2")
 ```
 
 Then add the `DeveloperSignatureKit` product to the app target that renders the settings footer.
@@ -193,5 +193,5 @@ xcodebuild -project SignatureStudio.xcodeproj -scheme SignatureStudio -destinati
 
 - Generic personal profile photos are app-provided; the Andreas convenience card includes its named portrait.
 - The README includes a preview catalog.
-- Current semantic version: `1.4.1`.
+- Current semantic version: `1.4.2`.
 - Consumers should use version requirements instead of branch tracking.
